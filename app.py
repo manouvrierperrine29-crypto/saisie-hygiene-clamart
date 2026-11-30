@@ -149,7 +149,7 @@ st.markdown("""
     <div class="clamart-header">
         <div>
             <div class="clamart-title">🏛️ Ville de Clamart — Hygiène & Salubrité</div>
-            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v7)</div>
+            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v8)</div>
         </div>
         <div class="clamart-badge">
             Inspection Habitat
