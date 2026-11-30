@@ -359,9 +359,16 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     # -------------------------------------------------------------------------
     # HAUT DE PAGE 1 : LOGO EN GRAND À GAUCHE & DATE À DROITE
     # -------------------------------------------------------------------------
-    table_top = doc.add_table(rows=1, cols=2)
-    table_top.alignment = WD_TABLE_ALIGNMENT.CENTER
+   table_top = doc.add_table(rows=1, cols=2)
+    table_top.alignment = WD_TABLE_ALIGNMENT.LEFT
     table_top.autofit = False
+    
+    # Annulation du retrait interne automatique de Word pour coller au bord gauche
+    tblPr = table_top._tbl.tblPr
+    tblInd = OxmlElement('w:tblInd')
+    tblInd.set(qn('w:w'), '-115')  # Décalage négatif pour coller au bord
+    tblInd.set(qn('w:type'), 'dxa')
+    tblPr.append(tblInd)
     
     cell_logo, cell_date = table_top.rows[0].cells
     cell_logo.width = Inches(4.5)
@@ -370,16 +377,18 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     set_cell_margins(cell_logo, top=0, bottom=0, left=0, right=0)
     set_cell_margins(cell_date, top=0, bottom=0, left=0, right=0)
     
-    # 1. Logo plus grand en haut à gauche
+    # Logo aligné à gauche sans aucun retrait de paragraphe
     p_logo = cell_logo.paragraphs[0]
     p_logo.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_logo.paragraph_format.space_before = Pt(0)
+    p_logo.paragraph_format.space_after = Pt(0)
+    p_logo.paragraph_format.left_indent = Pt(0)
+    
     if logo_bytes:
         try:
             p_logo.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(4.71 / 2.54))
         except Exception:
-            r_fallback = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
-            r_fallback.bold = True
-            r_fallback.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+            p_logo.add_run("VILLE DE CLAMART\nDirection DHSST").bold = True
     else:
         r_fallback = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
         r_fallback.bold = True
