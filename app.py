@@ -359,7 +359,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     # -------------------------------------------------------------------------
     # HAUT DE PAGE 1 : LOGO EN GRAND À GAUCHE & DATE À DROITE
     # -------------------------------------------------------------------------
-   table_top = doc.add_table(rows=1, cols=2)
+    table_top = doc.add_table(rows=1, cols=2)
     table_top.alignment = WD_TABLE_ALIGNMENT.LEFT
     table_top.autofit = False
     
