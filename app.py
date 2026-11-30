@@ -244,6 +244,16 @@ with st.sidebar:
     preset_choice = st.selectbox("Charger un modèle prédéfini :", list(PRESETS.keys()))
     
     st.markdown("---")
+    st.markdown("### 🖼️ Logo En-tête Word")
+    uploaded_logo = st.file_uploader("Logo Officiel Ville de Clamart (.png, .jpg)", type=["png", "jpg", "jpeg"], key="header_logo_uploader")
+    logo_bytes_to_use = None
+    if uploaded_logo is not None:
+        logo_bytes_to_use = uploaded_logo.getvalue()
+        st.success("✅ Logo personnalisé chargé pour l'en-tête !")
+    else:
+        st.caption("ℹ️ Vous pouvez importer le fichier image du logo de la Ville de Clamart ici.")
+
+    st.markdown("---")
     uploaded_json = st.file_uploader("📥 Importer un brouillon (.json)", type=["json"])
     if uploaded_json is not None:
         try:
@@ -305,7 +315,7 @@ def add_heading_styled(doc, text, level=1):
 # -----------------------------------------------------------------------------
 # Générateur du Rapport Word Officiel (.docx) Pro & Carré
 # -----------------------------------------------------------------------------
-def create_docx_report(data, photos_list, pieces_dict):
+def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     doc = docx.Document()
     
     # Marges standardisées 2 cm partout
@@ -319,6 +329,14 @@ def create_docx_report(data, photos_list, pieces_dict):
         header = section.header
         p_hdr = header.paragraphs[0]
         p_hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        # Insertion du logo dans l'en-tête s'il est fourni
+        if logo_bytes:
+            try:
+                r_img = p_hdr.add_run()
+                r_img.add_picture(io.BytesIO(logo_bytes), height=Inches(0.45))
+                r_img.add_text("   ")
+            except Exception as logo_err:
+                pass
         r_h = p_hdr.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
         r_h.font.name = 'Arial'
         r_h.font.size = Pt(8.5)
@@ -521,19 +539,20 @@ def create_docx_report(data, photos_list, pieces_dict):
     table_avis.alignment = WD_TABLE_ALIGNMENT.CENTER
     c_avis = table_avis.rows[0].cells[0]
     c_avis.width = Inches(7.0)
-    set_cell_background(c_avis, "FEF3C7") # Fond jaune paille léger / alerte sanitaire
+    set_cell_background(c_avis, "F1F5F9") # Fond gris/bleu clair institutionnel conforme DHSST
     set_cell_margins(c_avis, top=140, bottom=140, left=160, right=160)
     set_cell_border(c_avis, 
-                     top={'val': 'single', 'sz': '8', 'color': 'D97706'},
-                     bottom={'val': 'single', 'sz': '8', 'color': 'D97706'},
-                     left={'val': 'single', 'sz': '24', 'color': 'D97706'},
-                     right={'val': 'single', 'sz': '8', 'color': 'D97706'})
+                     top={'val': 'single', 'sz': '4', 'color': 'CBD5E1'},
+                     bottom={'val': 'single', 'sz': '4', 'color': 'CBD5E1'},
+                     left={'val': 'single', 'sz': '18', 'color': '003366'},
+                     right={'val': 'single', 'sz': '4', 'color': 'CBD5E1'})
 
     p_av = c_avis.paragraphs[0]
     r_av_t = p_av.add_run("ÉVALUATION DES RISQUES POUR LA SANTÉ ET LA SÉCURITÉ :\n")
     r_av_t.bold = True
     r_av_t.font.size = Pt(10.5)
-    r_av_t.font.color.rgb = RGBColor(0x92, 0x40, 0x0E)
+    r_av_t.font.size = Pt(10)
+    r_av_t.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
     
     avis_text = data.get("avis_sanitaire", "").strip()
     if not avis_text:
@@ -581,19 +600,27 @@ def create_docx_report(data, photos_list, pieces_dict):
     # -------------------------------------------------------------------------
     add_heading_styled(doc, "7. CONCLUSION GLOBALE & SUITES RÈGLEMENTAIRES", level=1)
 
-    p_ccl = doc.add_paragraph()
-    p_ccl.paragraph_format.space_after = Pt(8)
-    
-    # 1er paragraphe adaptable si rempli
+    table_ccl = doc.add_table(rows=1, cols=1)
+    table_ccl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    c_ccl = table_ccl.rows[0].cells[0]
+    c_ccl.width = Inches(7.0)
+    set_cell_background(c_ccl, "F1F5F9")
+    set_cell_margins(c_ccl, top=120, bottom=120, left=150, right=150)
+    set_cell_border(c_ccl, 
+                     top={'val': 'single', 'sz': '4', 'color': 'CBD5E1'},
+                     bottom={'val': 'single', 'sz': '4', 'color': 'CBD5E1'},
+                     left={'val': 'single', 'sz': '18', 'color': '003366'},
+                     right={'val': 'single', 'sz': '4', 'color': 'CBD5E1'})
+
+    p_ccl = c_ccl.paragraphs[0]
     ccl_spec = data.get("conclusion_specifique", "").strip()
     if ccl_spec:
         r_cs = p_ccl.add_run(ccl_spec + "\n\n")
         r_cs.bold = True
-        
-    # 3 paragraphes immuables DHSST
+        r_cs.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
     p_ccl.add_run(PARAGRAPHES_FINAUX_IMMUABLES)
 
-    # -------------------------------------------------------------------------
+    doc.add_paragraph().paragraph_format.space_after = Pt(4)
     # 8. ANNEXE PHOTOGRAPHIQUE (GRILLE COMPACTE 2x2)
     # -------------------------------------------------------------------------
     if photos_list:
@@ -960,7 +987,7 @@ with tab6:
         if photos_captured:
             st.success(f"📸 **{len(photos_captured)} photo(s)** prêtes à être intégrées dans l'annexe photographique en grille 2x2.")
             
-        docx_buffer = create_docx_report(data, photos_captured, pieces_observations_dict)
+        docx_buffer = create_docx_report(data, photos_captured, pieces_observations_dict, logo_bytes=logo_bytes_to_use)
         raw_ref = str(data.get('ref_rapport', 'Saisie'))
         clean_ref = "".join(c for c in raw_ref if c.isalnum() or c in ('-', '_')).strip()
         if not clean_ref:
