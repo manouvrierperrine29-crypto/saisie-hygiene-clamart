@@ -453,7 +453,7 @@ def create_docx_report(data, photos_list, pieces_dict):
         [f"Hauteur sous plafond : {hsp_txt}", f"Éclairage naturel : {data.get('eclairage_naturel', 'S.O.')}"],
         [f"Type de chauffage : {data.get('chauffage', 'S.O.')}", f"Date d'entrée : {data.get('date_entree', 'S.O.') or 'S.O.'}"],
         [f"Loyer + charges : {loyer_txt}", f"Occupants : {data.get('nb_occupants', 'S.O.')} (dont {data.get('nb_enfants', '0')} enfant(s))"],
-        [f"Personnes présentes : {data.get('personnes_presentes', 'S.O.')}", f"Conditions de visite : {data.get('conditions_visite', 'Normales')}"]
+        [f"Personnes présentes :\n{data.get('personnes_presentes', 'S.O.')}", f"Conditions de visite : {data.get('conditions_visite', 'Normales')}"]
     ]
     
     for i, row in enumerate(desc_rows):
@@ -476,15 +476,39 @@ def create_docx_report(data, photos_list, pieces_dict):
     # -------------------------------------------------------------------------
     add_heading_styled(doc, "4. CONSTATS & OBSERVATIONS PAR PIÈCE", level=1)
 
-    for nom_piece, obs_text in pieces_dict.items():
-        if obs_text and str(obs_text).strip():
-            p_p = doc.add_paragraph()
-            p_p.paragraph_format.space_before = Pt(3)
-            p_p.paragraph_format.space_after = Pt(3)
-            r_pname = p_p.add_run(f"• {nom_piece} : ")
-            r_pname.bold = True
-            r_pname.font.color.rgb = RGBColor(0x00, 0x56, 0xB3)
-            p_p.add_run(str(obs_text))
+    valid_pieces = [(k, v) for k, v in pieces_dict.items() if v and str(v).strip()]
+    if valid_pieces:
+        table_obs = doc.add_table(rows=len(valid_pieces), cols=2)
+        table_obs.alignment = WD_TABLE_ALIGNMENT.CENTER
+        table_obs.autofit = False
+        
+        for i, (nom_piece, obs_text) in enumerate(valid_pieces):
+            row_cells = table_obs.rows[i].cells
+            row_cells[0].width = Inches(2.2)
+            row_cells[1].width = Inches(4.8)
+            
+            row_cells[0].text = nom_piece
+            row_cells[1].text = str(obs_text)
+            
+            set_cell_background(row_cells[0], "F8F9FA")
+            set_cell_background(row_cells[1], "FFFFFF")
+            
+            p_pname = row_cells[0].paragraphs[0]
+            if p_pname.runs:
+                p_pname.runs[0].font.bold = True
+                p_pname.runs[0].font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+                p_pname.runs[0].font.size = Pt(9.5)
+                
+            for j in range(2):
+                set_cell_margins(row_cells[j], top=90, bottom=90, left=120, right=120)
+                set_cell_border(row_cells[j], 
+                                 top={'val': 'single', 'sz': '4', 'color': 'CBD5E1'},
+                                 bottom={'val': 'single', 'sz': '4', 'color': 'CBD5E1'},
+                                 left={'val': 'single', 'sz': '4', 'color': 'CBD5E1'},
+                                 right={'val': 'single', 'sz': '4', 'color': 'CBD5E1'})
+    else:
+        p_empty = doc.add_paragraph("Aucune observation particulière enregistrée par pièce.")
+        p_empty.runs[0].font.italic = True
 
     doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
@@ -722,8 +746,8 @@ with tab2:
         data['nb_enfants'] = st.number_input("Nombre d'enfants", min_value=0, value=max(0, safe_int(init_data.get('nb_enfants', 1), 1)))
         
         st.markdown("---")
-        st.markdown("##### 👥 Personnes présentes lors de la visite")
-        st.caption("Ajout rapide des agents sanitaires de la Ville de Clamart :")
+        st.markdown("##### 👥 Personnes présentes lors de la visite (1 personne par ligne dans le rapport)")
+        st.caption("Sélectionnez les agents et précisez le nom du locataire / occupant présent :")
         
         col_agent1, col_agent2 = st.columns(2)
         with col_agent1:
@@ -731,18 +755,20 @@ with tab2:
         with col_agent2:
             chk_manouvrier = st.checkbox("MANOUVRIER Perrine (Contrôleuse Hygiène)", value=False)
             
+        nom_loc_def = data.get('plaignants', '').strip()
+        val_loc_init = nom_loc_def if nom_loc_def else ""
+        loc_present_input = st.text_input("Nom du locataire / occupant présent (remplace 'Occupant') :", value=init_data.get('autre_present', val_loc_init), placeholder="Ex: BENOLIEL Arnaud (Locataire)")
+        
         agents_list = []
         if chk_barry:
             agents_list.append("BARRY Mamadou (Technicien Hygiène et Sécurité)")
         if chk_manouvrier:
             agents_list.append("MANOUVRIER Perrine (Contrôleuse Hygiène Communale)")
+        if loc_present_input and loc_present_input.strip():
+            agents_list.append(loc_present_input.strip())
             
-        autre_present = st.text_input("Autres personnes présentes (ex: M. DUPONT locataire)", value=init_data.get('autre_present', 'Occupant(s)'))
-        if autre_present and autre_present.strip():
-            agents_list.append(autre_present.strip())
-            
-        data['personnes_presentes'] = ", ".join(agents_list)
-        st.caption(f"📌 Liste enregistrée : *{data['personnes_presentes']}*")
+        data['personnes_presentes'] = "\n".join(agents_list)
+        st.caption("📌 **Liste enregistrée (saut de ligne à l'impression) :**\n" + "\n".join([f"• {p}" for p in agents_list]))
         
         data['conditions_visite'] = st.selectbox("Conditions de visite", ["Normales", "Accès partiel", "Accès refusé", "Contestées", "S.O."])
 
