@@ -341,10 +341,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
         
-        # En-tête différent pour la première page (logo présent uniquement sur la page 1)
-        section.different_first_page_header_footer = True
-        
-        # En-tête des pages suivantes (pages 2+) : discret et sans logo
+        # En-tête discret présent sur toutes les pages en haut à droite
         header = section.header
         p_hdr = header.paragraphs[0] if header.paragraphs else header.add_paragraph()
         p_hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -378,7 +375,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     p_logo.alignment = WD_ALIGN_PARAGRAPH.LEFT
     if logo_bytes:
         try:
-            p_logo.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(1.1))
+            p_logo.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(4.71 / 2.54))
         except Exception:
             r_fallback = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
             r_fallback.bold = True
