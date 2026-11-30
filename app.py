@@ -26,12 +26,9 @@ st.set_page_config(
 # -----------------------------------------------------------------------------
 st.markdown("""
     <style>
-    /* Police globale et fond */
     html, body, [class*="css"] {
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
-    
-    /* En-tête Institutionnel Ville de Clamart */
     .clamart-header {
         background: linear-gradient(135deg, #003366 0%, #002244 100%);
         color: white;
@@ -65,8 +62,6 @@ st.markdown("""
         font-weight: 600;
         color: #F0F6FF;
     }
-
-    /* Cartes de sections */
     .card-box {
         background-color: #FFFFFF;
         border-radius: 10px;
@@ -85,8 +80,6 @@ st.markdown("""
         align-items: center;
         gap: 8px;
     }
-
-    /* Boutons tactiles renforcés */
     .stButton>button {
         width: 100%;
         height: 3.2rem;
@@ -105,8 +98,6 @@ st.markdown("""
         transform: translateY(-1px);
         box-shadow: 0 4px 8px rgba(0,51,102,0.3);
     }
-
-    /* Onglets stylisés */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
         background-color: #F1F5F9;
@@ -128,8 +119,6 @@ st.markdown("""
         color: #FFFFFF !important;
         box-shadow: 0 2px 6px rgba(0,51,102,0.25);
     }
-
-    /* Champs de saisie */
     .stTextInput input, .stSelectbox select, .stTextArea textarea, .stNumberInput input {
         border-radius: 6px !important;
         border: 1px solid #CBD5E1 !important;
@@ -149,7 +138,7 @@ st.markdown("""
     <div class="clamart-header">
         <div>
             <div class="clamart-title">🏛️ Ville de Clamart — Hygiène & Salubrité</div>
-            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v8)</div>
+            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v10 Pro)</div>
         </div>
         <div class="clamart-badge">
             Inspection Habitat
@@ -158,19 +147,30 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # -----------------------------------------------------------------------------
-# Modèles types prédéfinis conformes à la réglementation Ville de Clamart
+# Textes et Paragraphes Règlementaires Fixes (DHSST)
 # -----------------------------------------------------------------------------
-TEXTE_CONCLUSION_STANDARD = """La présence de moisissures observée dans le logement est susceptible de porter atteinte à la santé des occupants. Il appartient au bailleur de faire procéder aux investigations nécessaires afin d'identifier et de supprimer les causes de ces désordres, puis de mettre en œuvre les mesures appropriées pour y remédier durablement, ainsi qu'à la remise en état des surfaces dégradées.
-
-Les prescriptions à la charge du bailleur devront être engagées dans les meilleurs délais et réalisées dans un délai maximal de deux mois à compter de la notification du présent rapport.
+PARAGRAPHES_FINAUX_IMMUABLES = """Les prescriptions à la charge du bailleur devront être engagées dans les meilleurs délais et réalisées dans un délai maximal de deux mois à compter de la notification du présent rapport.
 
 À l'issue de ce délai de deux mois, une nouvelle visite de contrôle sera réalisée par la Direction de l'Hygiène, de la Sécurité et de la Santé au Travail (HSST) de la Ville afin de vérifier la bonne exécution des prescriptions et le rétablissement de conditions conformes aux exigences de salubrité.
 
 En l'absence d'actions engagées ou en cas de mesures insuffisantes ne permettant pas la résolution effective des désordres constatés, il sera procédé à la mise en œuvre des dispositions réglementaires en vigueur, conformément aux textes applicables."""
 
+AVIS_SANITAIRE_TYPE_HUMIDITE = "Présence de désordres d’humidité majeurs consécutifs à des infiltrations d'eau, caractérisés par le développement de moisissures, la saturation des supports et la dégradation des revêtements / risque de prolifération de micro-organismes pathogènes, d'atteinte à la santé des occupants et de risque électrique potentiel."
+AVIS_SANITAIRE_TYPE_ELECTRICITE = "Installation électrique présentant une vétusté avancée et un risque de sécurité immédiat pour les occupants."
+AVIS_SANITAIRE_TYPE_VENTILATION = "Défaut majeur de ventilation et d'aération entraînant un confinement de l'air ambiant et une dégradation sanitaire du logement."
+AVIS_SANITAIRE_TYPE_CONFORME = "Absence de désordre sanitaire majeur constaté le jour de la visite."
+
+CONTEXTE_TYPE_PLAINTE = "Saisine de la Ville de Clamart par le plaignant suite à un signalement de désordres d'insalubrité (humidité et dégradations dans le logement)."
+CONTEXTE_TYPE_CONTRE_VISITE = "Contre-visite de contrôle suite à l'expiration du délai d'exécution des prescriptions notifiées lors de la précédente inspection."
+CONTEXTE_TYPE_SIGNALEMENT = "Visite d'inspection effectuée dans le cadre de la protection de la santé publique suite aux signalements des occupants."
+
 PRESETS = {
     "Vierge": {
-        "conclusion": TEXTE_CONCLUSION_STANDARD
+        "contexte": CONTEXTE_TYPE_PLAINTE,
+        "avis_sanitaire": "",
+        "conclusion_specifique": "",
+        "mandataire": "S.O.",
+        "coord_mandataire": "S.O."
     },
     "Humidité & Moisissures (Modèle Officiel DHSST)": {
         "type_logement": "Collectif",
@@ -184,6 +184,10 @@ PRESETS = {
         "mode_paiement": "Virement",
         "nb_occupants": 4,
         "nb_enfants": 2,
+        "contexte": CONTEXTE_TYPE_PLAINTE,
+        "avis_sanitaire": AVIS_SANITAIRE_TYPE_HUMIDITE,
+        "mandataire": "S.O.",
+        "coord_mandataire": "S.O.",
         "obs_cuisine": "Absence totale de bouche d'extraction / de sortie d'air vicié haute, ne permettant pas le renouvellement permanent de l'air ambiant conformément aux normes d'aération.",
         "obs_sejour": "Présence de grilles d'entrée d'air neuf en partie haute des menuiseries extérieures, propres, non obturées et fonctionnelles, assurant l'amenée d'air neuf réglementaire conformément au principe de balayage de l'air.",
         "obs_wc": "Absence de système d'extraction d'air vicié (VMC) pour assurer le renouvellement permanent d'air de la pièce. Traces de moisissures en partie basse sur les parois.",
@@ -192,7 +196,7 @@ PRESETS = {
         "obs_ch2": "Traces de moisissures et d'humidité localisées en partie haute du placard encastré et au plafond. Saturation d'humidité des parois (mesurée à l'humidimètre).",
         "prescriptions_proprio": "• Procéder à l'identification et à la suppression des causes d'humidité à l'origine du développement de moisissures (infiltrations, ponts thermiques, fuites...), puis assurer la remise en état complète des parois et revêtements dégradés dans l'ensemble des pièces concernées.\n• Mettre en place un dispositif d'extraction d'air vicié garantissant le débit d'extraction minimal réglementaire afin d'assurer l'aération et le renouvellement d'air permanent du logement.",
         "prescriptions_locataire": "• Assurer l'aération quotidienne des pièces (au minimum 10 minutes par jour) et maintenir le logement propre et entretenu.\n• Veiller au nettoyage régulier et à la non-obturation des grilles d'entrée d'air neuf situées sur les menuiseries extérieures et des bouches d'aération, sans encombrer les parties hautes afin de permettre la circulation d'air.",
-        "conclusion": TEXTE_CONCLUSION_STANDARD
+        "conclusion_specifique": "La présence de moisissures observée dans le logement est susceptible de porter atteinte à la santé des occupants. Il appartient au bailleur de faire procéder aux investigations nécessaires afin d'identifier et de supprimer les causes de ces désordres, puis de mettre en œuvre les mesures appropriées pour y remédier durablement, ainsi qu'à la remise en état des surfaces dégradées."
     },
     "Électricité vétuste & Risque de sécurité": {
         "type_logement": "Collectif",
@@ -206,11 +210,15 @@ PRESETS = {
         "mode_paiement": "Chèque",
         "nb_occupants": 2,
         "nb_enfants": 0,
+        "contexte": CONTEXTE_TYPE_SIGNALEMENT,
+        "avis_sanitaire": AVIS_SANITAIRE_TYPE_ELECTRICITE,
+        "mandataire": "S.O.",
+        "coord_mandataire": "S.O.",
         "obs_sejour": "Tags: Électricité vétuste/dangereuse. Prises de courant descellées du mur avec fils apparents.",
         "obs_cuisine": "Tags: Électricité vétuste/dangereuse. Absence de prise de terre à proximité du point d'eau.",
         "prescriptions_proprio": "• Remise aux normes de l'installation électrique\n• Remplacement des prises descellées et pose de disjoncteurs différentiels 30mA",
         "prescriptions_locataire": "• Dégagement des rallonges électriques inutilisées",
-        "conclusion": "Installation électrique présentant un risque immédiat pour la sécurité des occupants. Mis en demeure du propriétaire pour mise aux normes.\n\n" + TEXTE_CONCLUSION_STANDARD
+        "conclusion_specifique": "L'installation électrique présente un risque immédiat pour la sécurité des occupants, nécessitant une mise en conformité complète par le propriétaire dans les meilleurs délais."
     }
 }
 
@@ -231,7 +239,7 @@ with st.sidebar:
         except Exception as e:
             st.error(f"Erreur de lecture du JSON : {e}")
 
-# Fonction d'aide pour fond de cellule Word
+# Fonctions XML Word pour mise en page professionnelle (Bordures & Ombres)
 def set_cell_background(cell, fill_hex):
     tcPr = cell._tc.get_or_add_tcPr()
     shd = OxmlElement('w:shd')
@@ -239,64 +247,133 @@ def set_cell_background(cell, fill_hex):
     shd.set(qn('w:val'), 'clear')
     tcPr.append(shd)
 
+def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcMar = OxmlElement('w:tcMar')
+    for m, val in [('top', top), ('bottom', bottom), ('left', left), ('right', right)]:
+        node = OxmlElement(f'w:{m}')
+        node.set(qn('w:w'), str(val))
+        node.set(qn('w:type'), 'dxa')
+        tcMar.append(node)
+    tcPr.append(tcMar)
+
+def set_cell_border(cell, **kwargs):
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcBorders = OxmlElement('w:tcBorders')
+    for b_name in ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']:
+        if b_name in kwargs:
+            edge = OxmlElement(f'w:{b_name}')
+            edge.set(qn('w:val'), kwargs[b_name].get('val', 'single'))
+            edge.set(qn('w:sz'), str(kwargs[b_name].get('sz', '4')))
+            edge.set(qn('w:space'), '0')
+            edge.set(qn('w:color'), kwargs[b_name].get('color', 'auto'))
+            tcBorders.append(edge)
+    tcPr.append(tcBorders)
+
+def add_heading_styled(doc, text, level=1):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(14)
+    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.keep_with_next = True
+    
+    r = p.add_run(text)
+    r.bold = True
+    r.font.name = 'Arial'
+    
+    if level == 1:
+        r.font.size = Pt(12)
+        r.font.color.rgb = RGBColor(0x00, 0x33, 0x66) # Bleu Marine Clamart
+    elif level == 2:
+        r.font.size = Pt(11)
+        r.font.color.rgb = RGBColor(0x00, 0x56, 0xB3) # Bleu Moyen
+    return p
+
 # -----------------------------------------------------------------------------
-# Générateur du Rapport Word Officiel (.docx)
+# Générateur du Rapport Word Officiel (.docx) Pro & Carré
 # -----------------------------------------------------------------------------
 def create_docx_report(data, photos_list, pieces_dict):
     doc = docx.Document()
     
-    # Marges
+    # Marges standardisées 2 cm partout
     for section in doc.sections:
         section.top_margin = Inches(0.8)
         section.bottom_margin = Inches(0.8)
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
         
+        # En-tête de page discret
+        header = section.header
+        p_hdr = header.paragraphs[0]
+        p_hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        r_h = p_hdr.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
+        r_h.font.name = 'Arial'
+        r_h.font.size = Pt(8.5)
+        r_h.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
+        
     style = doc.styles['Normal']
     font = style.font
     font.name = 'Arial'
     font.size = Pt(10)
-    font.color.rgb = RGBColor(0x33, 0x33, 0x33)
+    font.color.rgb = RGBColor(0x22, 0x22, 0x22)
 
-    # Entête
+    # Date à droite
     p_header = doc.add_paragraph()
     p_header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     r_hdr = p_header.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
     r_hdr.bold = True
     r_hdr.font.size = Pt(10)
 
+    # Service émetteur
     p_service = doc.add_paragraph()
-    r_srv = p_service.add_run("VILLE DE CLAMART\nDirection Hygiène Sécurité et Santé au Travail\n")
+    r_srv = p_service.add_run("VILLE DE CLAMART\nDirection Hygiène, Sécurité et Santé au Travail\nService Hygiène de l'Habitat")
     r_srv.bold = True
     r_srv.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-    r_srv.font.size = Pt(11)
+    r_srv.font.size = Pt(10.5)
 
+    # Titre Principal Encadré
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_title.paragraph_format.space_before = Pt(10)
+    p_title.paragraph_format.space_after = Pt(15)
     r_title = p_title.add_run("RAPPORT DE VISITE D'HYGIÈNE ET DE SALUBRITÉ DE L'HABITAT")
     r_title.bold = True
     r_title.font.size = Pt(13)
     r_title.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-    p_title.paragraph_format.space_after = Pt(15)
 
-    # Tableau Identification
+    # -------------------------------------------------------------------------
+    # 1. TABLEAU ÉLÉMENTS D'IDENTIFICATION
+    # -------------------------------------------------------------------------
+    add_heading_styled(doc, "1. ÉLÉMENTS D'IDENTIFICATION & SAISINE", level=1)
+    
     table_id = doc.add_table(rows=5, cols=2)
     table_id.alignment = WD_TABLE_ALIGNMENT.CENTER
     table_id.autofit = False
-    col_widths = [Inches(3.4), Inches(3.6)]
+    col_widths = [Inches(3.5), Inches(3.5)]
     
     hdr_cells = table_id.rows[0].cells
     hdr_cells[0].merge(hdr_cells[1])
-    hdr_cells[0].text = "ÉLÉMENTS D'IDENTIFICATION"
+    hdr_cells[0].text = "IDENTIFICATION DE L'INSPECTION"
     set_cell_background(hdr_cells[0], "003366")
-    hdr_cells[0].paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-    hdr_cells[0].paragraphs[0].runs[0].font.bold = True
+    set_cell_margins(hdr_cells[0], top=120, bottom=120, left=150, right=150)
+    p_h = hdr_cells[0].paragraphs[0]
+    p_h.runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    p_h.runs[0].font.bold = True
+    p_h.runs[0].font.size = Pt(10)
+    
+    ref_txt = data.get('ref_rapport', 'S.O.')
+    date_v_txt = data.get('date_visite_str', 'S.O.')
+    adresse_txt = data.get('adresse', 'S.O.') or 'S.O.'
+    cadastre_txt = data.get('cadastre', 'S.O.') or 'S.O.'
+    proprio_txt = f"{data.get('proprietaire', 'S.O.')}\nCoord. : {data.get('coord_proprio', 'S.O.')}"
+    mandat_txt = f"{data.get('mandataire', 'S.O.')}\nCoord. : {data.get('coord_mandataire', 'S.O.')}"
+    plaignant_txt = data.get('plaignants', 'S.O.') or 'S.O.'
+    saisine_txt = data.get('date_saisine', 'S.O.') or 'S.O.'
     
     row_data = [
-        [f"Référence du rapport : {data.get('ref_rapport', '')}", f"Date de visite : {data.get('date_visite_str', '')}"],
-        [f"Adresse du logement : {data.get('adresse', '')}", f"Réf. cadastrale / Année : {data.get('cadastre', '')}"],
-        [f"Propriétaire(s) : {data.get('proprietaire', '')}\nCoord. : {data.get('coord_proprio', '')}", f"Mandataire : {data.get('mandataire', '')}\nCoord. : {data.get('coord_mandataire', '')}"],
-        [f"Plaignant(s) : {data.get('plaignants', '')}", f"Date saisine Ville : {data.get('date_saisine', '')}"]
+        [f"Référence du rapport : {ref_txt}", f"Date de visite : {date_v_txt}"],
+        [f"Adresse du logement : {adresse_txt}", f"Réf. cadastrale / Année : {cadastre_txt}"],
+        [f"Propriétaire(s) :\n{proprio_txt}", f"Mandataire / Gestionnaire :\n{mandat_txt}"],
+        [f"Plaignant(s) / Saisine :\n{plaignant_txt}", f"Date saisine Ville : {saisine_txt}"]
     ]
     
     for i, row in enumerate(row_data):
@@ -304,28 +381,58 @@ def create_docx_report(data, photos_list, pieces_dict):
         for j in range(2):
             cells[j].text = row[j]
             cells[j].width = col_widths[j]
-            set_cell_background(cells[j], "F2F4F7" if i % 2 == 0 else "FFFFFF")
+            set_cell_margins(cells[j], top=100, bottom=100, left=120, right=120)
+            set_cell_background(cells[j], "F8F9FA" if i % 2 == 0 else "FFFFFF")
+            set_cell_border(cells[j], 
+                             top={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             bottom={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             left={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             right={'val': 'single', 'sz': '4', 'color': 'E2E8F0'})
             
-    doc.add_paragraph().paragraph_format.space_after = Pt(10)
+    doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
-    # Descriptif logement
-    p_desc = doc.add_paragraph()
-    r_desc = p_desc.add_run("DESCRIPTIF DU LOGEMENT & CONSTAT")
-    r_desc.bold = True
-    r_desc.font.size = Pt(11)
-    r_desc.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+    # -------------------------------------------------------------------------
+    # 2. CONTEXTE DE L'INTERVENTION / MOTIF DE SAISINE
+    # -------------------------------------------------------------------------
+    add_heading_styled(doc, "2. CONTEXTE DE L'INTERVENTION", level=1)
+    
+    table_ctx = doc.add_table(rows=1, cols=1)
+    table_ctx.alignment = WD_TABLE_ALIGNMENT.CENTER
+    c_ctx = table_ctx.rows[0].cells[0]
+    c_ctx.width = Inches(7.0)
+    set_cell_background(c_ctx, "F1F5F9")
+    set_cell_margins(c_ctx, top=120, bottom=120, left=150, right=150)
+    set_cell_border(c_ctx, left={'val': 'single', 'sz': '18', 'color': '003366'})
+    
+    p_ctx = c_ctx.paragraphs[0]
+    r_ctx_title = p_ctx.add_run("Motif de l&rsquo;intervention et contexte de la visite :\n")
+    r_ctx_title.bold = True
+    r_ctx_title.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+    p_ctx.add_run(data.get("contexte", CONTEXTE_TYPE_PLAINTE))
+    
+    doc.add_paragraph().paragraph_format.space_after = Pt(4)
+
+    # -------------------------------------------------------------------------
+    # 3. DESCRIPTIF DU LOGEMENT
+    # -------------------------------------------------------------------------
+    add_heading_styled(doc, "3. CARACTÉRISTIQUES DU LOGEMENT", level=1)
 
     table_desc = doc.add_table(rows=6, cols=2)
     table_desc.alignment = WD_TABLE_ALIGNMENT.CENTER
     table_desc.autofit = False
     
+    surf_m = f"{data.get('surface_mesuree', 'S.O.')} m²" if data.get('surface_mesuree') and float(data.get('surface_mesuree', 0)) > 0 else "S.O. / Non mesurée"
+    surf_d = f"{data.get('surface_declaree', 'S.O.')} m²" if data.get('surface_declaree') and float(data.get('surface_declaree', 0)) > 0 else "S.O."
+    hsp_txt = f"{data.get('hauteur_plafond', 'S.O.')} m" if data.get('hauteur_plafond') and float(data.get('hauteur_plafond', 0)) > 0 else "S.O."
+    loyer_txt = f"{data.get('loyer', 'S.O.')} € ({data.get('mode_paiement', 'S.O.')})" if data.get('loyer') and int(data.get('loyer', 0)) > 0 else "S.O."
+    
     desc_rows = [
-        [f"Type de logement : {data.get('type_logement', '')}", f"Typologie : {data.get('typologie', '')}"],
-        [f"Surface mesurée : {data.get('surface_mesuree', '')} m²", f"Surface déclarée : {data.get('surface_declaree', '')} m²"],
-        [f"Hauteur sous plafond : {data.get('hauteur_plafond', '')} m", f"Éclairage naturel : {data.get('eclairage_naturel', '')}"],
-        [f"Type de chauffage : {data.get('chauffage', '')}", f"Date d'entrée : {data.get('date_entree', '')}"],
-        [f"Loyer + charges : {data.get('loyer', '')} € ({data.get('mode_paiement', '')})", f"Occupants : {data.get('nb_occupants', '')} (dont {data.get('nb_enfants', '')} enfant(s))"],
-        [f"Personnes présentes : {data.get('personnes_presentes', '')}", f"Conditions de visite : {data.get('conditions_visite', '')}"]
+        [f"Type de logement : {data.get('type_logement', 'S.O.')}", f"Typologie : {data.get('typologie', 'S.O.')}"],
+        [f"Surface mesurée : {surf_m}", f"Surface déclarée : {surf_d}"],
+        [f"Hauteur sous plafond : {hsp_txt}", f"Éclairage naturel : {data.get('eclairage_naturel', 'S.O.')}"],
+        [f"Type de chauffage : {data.get('chauffage', 'S.O.')}", f"Date d'entrée : {data.get('date_entree', 'S.O.') or 'S.O.'}"],
+        [f"Loyer + charges : {loyer_txt}", f"Occupants : {data.get('nb_occupants', 'S.O.')} (dont {data.get('nb_enfants', '0')} enfant(s))"],
+        [f"Personnes présentes : {data.get('personnes_presentes', 'S.O.')}", f"Conditions de visite : {data.get('conditions_visite', 'Normales')}"]
     ]
     
     for i, row in enumerate(desc_rows):
@@ -333,63 +440,117 @@ def create_docx_report(data, photos_list, pieces_dict):
         for j in range(2):
             cells[j].text = row[j]
             cells[j].width = col_widths[j]
+            set_cell_margins(cells[j], top=80, bottom=80, left=120, right=120)
             set_cell_background(cells[j], "FAFAFA")
+            set_cell_border(cells[j], 
+                             top={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             bottom={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             left={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             right={'val': 'single', 'sz': '4', 'color': 'E2E8F0'})
 
-    doc.add_paragraph().paragraph_format.space_after = Pt(10)
+    doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
-    # Observations par pièce
-    p_obs_head = doc.add_paragraph()
-    r_obs = p_obs_head.add_run("OBSERVATIONS PAR PIÈCE")
-    r_obs.bold = True
-    r_obs.font.size = Pt(11)
-    r_obs.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+    # -------------------------------------------------------------------------
+    # 4. OBSERVATIONS PAR PIÈCE
+    # -------------------------------------------------------------------------
+    add_heading_styled(doc, "4. CONSTATS & OBSERVATIONS PAR PIÈCE", level=1)
 
     for nom_piece, obs_text in pieces_dict.items():
         if obs_text and str(obs_text).strip():
             p_p = doc.add_paragraph()
+            p_p.paragraph_format.space_before = Pt(3)
+            p_p.paragraph_format.space_after = Pt(3)
             r_pname = p_p.add_run(f"• {nom_piece} : ")
             r_pname.bold = True
             r_pname.font.color.rgb = RGBColor(0x00, 0x56, 0xB3)
             p_p.add_run(str(obs_text))
 
-    doc.add_paragraph().paragraph_format.space_after = Pt(10)
+    doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
-    # Prescriptions
-    p_avis = doc.add_paragraph()
-    r_avis = p_avis.add_run("AVIS SANITAIRE & PRESCRIPTIONS")
-    r_avis.bold = True
-    r_avis.font.size = Pt(11)
-    r_avis.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+    # -------------------------------------------------------------------------
+    # 5. AVIS SANITAIRE (ENCADRÉ DÉDIÉ SÉPARÉ)
+    # -------------------------------------------------------------------------
+    add_heading_styled(doc, "5. AVIS SANITAIRE DU SERVICE", level=1)
+
+    table_avis = doc.add_table(rows=1, cols=1)
+    table_avis.alignment = WD_TABLE_ALIGNMENT.CENTER
+    c_avis = table_avis.rows[0].cells[0]
+    c_avis.width = Inches(7.0)
+    set_cell_background(c_avis, "FEF3C7") # Fond jaune paille léger / alerte sanitaire
+    set_cell_margins(c_avis, top=140, bottom=140, left=160, right=160)
+    set_cell_border(c_avis, 
+                     top={'val': 'single', 'sz': '8', 'color': 'D97706'},
+                     bottom={'val': 'single', 'sz': '8', 'color': 'D97706'},
+                     left={'val': 'single', 'sz': '24', 'color': 'D97706'},
+                     right={'val': 'single', 'sz': '8', 'color': 'D97706'})
+
+    p_av = c_avis.paragraphs[0]
+    r_av_t = p_av.add_run("ÉVALUATION DES RISQUES POUR LA SANTÉ ET LA SÉCURITÉ :\n")
+    r_av_t.bold = True
+    r_av_t.font.size = Pt(10.5)
+    r_av_t.font.color.rgb = RGBColor(0x92, 0x40, 0x0E)
+    
+    avis_text = data.get("avis_sanitaire", "").strip()
+    if not avis_text:
+        avis_text = AVIS_SANITAIRE_TYPE_HUMIDITE
+    p_av.add_run(avis_text)
+
+    doc.add_paragraph().paragraph_format.space_after = Pt(6)
+
+    # -------------------------------------------------------------------------
+    # 6. PRESCRIPTIONS (PROPRIÉTAIRE / LOCATAIRE)
+    # -------------------------------------------------------------------------
+    add_heading_styled(doc, "6. PRESCRIPTIONS ET MESURES CORRECTIVES", level=1)
 
     table_presc = doc.add_table(rows=2, cols=1)
     table_presc.alignment = WD_TABLE_ALIGNMENT.CENTER
     
     cell_prop = table_presc.rows[0].cells[0]
     cell_prop.width = Inches(7.0)
-    p1 = cell_prop.paragraphs[0]
-    r1 = p1.add_run("Prescriptions à charge du PROPRIÉTAIRE :\n")
-    r1.bold = True
-    p1.add_run(data.get("prescriptions_proprio", "Néant"))
     set_cell_background(cell_prop, "FDF2E9")
+    set_cell_margins(cell_prop, top=120, bottom=120, left=140, right=140)
+    set_cell_border(cell_prop, left={'val': 'single', 'sz': '18', 'color': 'D97706'})
+    
+    p1 = cell_prop.paragraphs[0]
+    r1 = p1.add_run("🔨 Prescriptions à la charge du PROPRIÉTAIRE / BAILLEUR :\n")
+    r1.bold = True
+    r1.font.color.rgb = RGBColor(0x7C, 0x2D, 0x12)
+    p1.add_run(data.get("prescriptions_proprio", "Néant"))
 
     cell_loc = table_presc.rows[1].cells[0]
     cell_loc.width = Inches(7.0)
-    p2 = cell_loc.paragraphs[0]
-    r2 = p2.add_run("Prescriptions à charge du LOCATAIRE :\n")
-    r2.bold = True
-    p2.add_run(data.get("prescriptions_locataire", "Néant"))
     set_cell_background(cell_loc, "EBF5FB")
+    set_cell_margins(cell_loc, top=120, bottom=120, left=140, right=140)
+    set_cell_border(cell_loc, left={'val': 'single', 'sz': '18', 'color': '0056B3'})
+    
+    p2 = cell_loc.paragraphs[0]
+    r2 = p2.add_run("🧹 Prescriptions à la charge du LOCATAIRE / OCCUPANT :\n")
+    r2.bold = True
+    r2.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
+    p2.add_run(data.get("prescriptions_locataire", "Néant"))
 
-    doc.add_paragraph().paragraph_format.space_after = Pt(10)
+    doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
-    # Conclusion
+    # -------------------------------------------------------------------------
+    # 7. CONCLUSION GLOBALE (1er paragraphe spécifique + 3 paragraphes immuables)
+    # -------------------------------------------------------------------------
+    add_heading_styled(doc, "7. CONCLUSION GLOBALE & SUITES RÈGLEMENTAIRES", level=1)
+
     p_ccl = doc.add_paragraph()
-    r_ccl_title = p_ccl.add_run("CONCLUSION GLOBALE :\n")
-    r_ccl_title.bold = True
-    r_ccl_title.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-    p_ccl.add_run(data.get("conclusion", TEXTE_CONCLUSION_STANDARD))
+    p_ccl.paragraph_format.space_after = Pt(8)
+    
+    # 1er paragraphe adaptable si rempli
+    ccl_spec = data.get("conclusion_specifique", "").strip()
+    if ccl_spec:
+        r_cs = p_ccl.add_run(ccl_spec + "\n\n")
+        r_cs.bold = True
+        
+    # 3 paragraphes immuables DHSST
+    p_ccl.add_run(PARAGRAPHES_FINAUX_IMMUABLES)
 
-    # Annexe Photos
+    # -------------------------------------------------------------------------
+    # 8. ANNEXE PHOTOGRAPHIQUE (GRILLE COMPACTE 2x2)
+    # -------------------------------------------------------------------------
     if photos_list:
         doc.add_page_break()
         p_photo_title = doc.add_paragraph()
@@ -400,17 +561,53 @@ def create_docx_report(data, photos_list, pieces_dict):
         p_photo_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_photo_title.paragraph_format.space_after = Pt(15)
 
-        for idx, (img_bytes, caption) in enumerate(photos_list, start=1):
-            p_img = doc.add_paragraph()
+        num_photos = len(photos_list)
+        num_rows = (num_photos + 1) // 2
+        table_photos = doc.add_table(rows=num_rows, cols=2)
+        table_photos.alignment = WD_TABLE_ALIGNMENT.CENTER
+        table_photos.autofit = False
+
+        col_widths_p = [Inches(3.4), Inches(3.4)]
+
+        for idx, photo_item in enumerate(photos_list, start=1):
+            if len(photo_item) == 3:
+                img_bytes, room_name, caption = photo_item
+            else:
+                img_bytes, caption = photo_item
+                room_name = "Général"
+
+            row_idx = (idx - 1) // 2
+            col_idx = (idx - 1) % 2
+            cell = table_photos.rows[row_idx].cells[col_idx]
+            cell.width = col_widths_p[col_idx]
+            set_cell_margins(cell, top=60, bottom=60, left=60, right=60)
+            set_cell_border(cell, 
+                             top={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             bottom={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             left={'val': 'single', 'sz': '4', 'color': 'E2E8F0'},
+                             right={'val': 'single', 'sz': '4', 'color': 'E2E8F0'})
+
+            p_img = cell.paragraphs[0]
             p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_img.paragraph_format.space_before = Pt(4)
+            p_img.paragraph_format.space_after = Pt(2)
+
             try:
-                p_img.add_run().add_picture(io.BytesIO(img_bytes), width=Inches(4.5))
-                p_cap = doc.add_paragraph()
+                p_img.add_run().add_picture(io.BytesIO(img_bytes), width=Inches(3.0))
+                
+                p_cap = cell.add_paragraph()
                 p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_cap.paragraph_format.space_after = Pt(8)
+                
+                r_room = p_cap.add_run(f"📍 {room_name}\n")
+                r_room.bold = True
+                r_room.font.size = Pt(9.5)
+                r_room.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+                
                 r_cap = p_cap.add_run(f"Photo {idx} : {caption if caption else 'Observation terrain'}")
                 r_cap.font.italic = True
-                r_cap.font.size = Pt(9)
-                p_cap.paragraph_format.space_after = Pt(15)
+                r_cap.font.size = Pt(8.5)
+                r_cap.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
             except Exception as img_err:
                 st.warning(f"Note photo {idx} : {img_err}")
 
@@ -430,71 +627,109 @@ if 'data_imported' in st.session_state:
 # Navigation par Onglets Tactiles
 # -----------------------------------------------------------------------------
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "📋 1. Identification", 
+    "📋 1. Identification & Contexte", 
     "🏠 2. Logement & Pièces", 
     "🔍 3. Constats / Pièces", 
     "📸 4. Photos Terrain",
-    "⚖️ 5. Prescriptions",
+    "⚖️ 5. Avis & Prescriptions",
     "📥 6. Exporter Word"
 ])
 
 data = {}
 
 with tab1:
-    st.markdown('<div class="card-box"><div class="card-title">📋 Informations d\'Identification & Saisine</div>', unsafe_allow_html=True)
+    st.markdown('<div class="card-box"><div class="card-title">📋 Identification, Saisine & Contexte de l&rsquo;intervention</div>', unsafe_allow_html=True)
     col1, col2 = st.columns(2)
     with col1:
         data['ref_rapport'] = st.text_input("Référence du Rapport", value=init_data.get('ref_rapport', "REP-2026-001"))
         data['date_visite_str'] = st.date_input("Date de la visite", date.today()).strftime("%d/%m/%Y")
         data['adresse'] = st.text_input("Adresse du logement", value=init_data.get('adresse', ''), placeholder="Ex: 12 Rue de Paris, 92140 Clamart")
-        data['cadastre'] = st.text_input("Réf. Cadastrale / Année construction", value=init_data.get('cadastre', ''), placeholder="Ex: AX 104 - 1972")
+        data['cadastre'] = st.text_input("Réf. Cadastrale / Année (Optionnel)", value=init_data.get('cadastre', ''), placeholder="Ex: AX 104 - 1972 ou S.O.")
     with col2:
         data['proprietaire'] = st.text_input("Nom & Prénom Propriétaire(s)", value=init_data.get('proprietaire', ''))
         data['coord_proprio'] = st.text_input("Coordonnées Propriétaire", value=init_data.get('coord_proprio', ''))
-        data['mandataire'] = st.text_input("Nom Mandataire (Gestionnaire/Syndic)", value=init_data.get('mandataire', ''))
-        data['coord_mandataire'] = st.text_input("Coordonnées Mandataire", value=init_data.get('coord_mandataire', ''))
+        
+        col_m1, col_m2 = st.columns([3, 1])
+        with col_m1:
+            data['mandataire'] = st.text_input("Nom Mandataire (Gestionnaire/Syndic)", value=init_data.get('mandataire', 'S.O.'))
+        with col_m2:
+            if st.button("Mettre S.O.", key="btn_so_mandat"):
+                data['mandataire'] = "S.O."
+                
+        data['coord_mandataire'] = st.text_input("Coordonnées Mandataire", value=init_data.get('coord_mandataire', 'S.O.'))
         data['plaignants'] = st.text_input("Nom & Prénom Plaignant(s)", value=init_data.get('plaignants', ''))
         data['date_saisine'] = st.text_input("Date saisine de la Ville", value=init_data.get('date_saisine', ''), placeholder="Ex: 10/10/2026")
+
+    st.markdown("---")
+    st.markdown("##### 📍 Contexte de l&rsquo;intervention / Motif de saisine")
+    quick_ctx = st.selectbox("Formules types de contexte :", [
+        "Personnalisé / Libellé ci-dessous",
+        CONTEXTE_TYPE_PLAINTE,
+        CONTEXTE_TYPE_CONTRE_VISITE,
+        CONTEXTE_TYPE_SIGNALEMENT
+    ])
+    val_ctx = init_data.get('contexte', CONTEXTE_TYPE_PLAINTE)
+    if quick_ctx != "Personnalisé / Libellé ci-dessous":
+        val_ctx = quick_ctx
+    data['contexte'] = st.text_area("Préciser le contexte / motif de l&rsquo;intervention :", value=val_ctx, height=85)
+    
     st.markdown('</div>', unsafe_allow_html=True)
 
 with tab2:
-    st.markdown('<div class="card-box"><div class="card-title">🏠 Caractéristiques du Logement & Gestion des Pièces</div>', unsafe_allow_html=True)
+    st.markdown('<div class="card-box"><div class="card-title">🏠 Caractéristiques du Logement & Personnes Présentes</div>', unsafe_allow_html=True)
     col1, col2 = st.columns(2)
     with col1:
-        data['type_logement'] = st.radio("Type de logement", ["Collectif", "Individuel"], index=0 if init_data.get('type_logement') == "Collectif" else 1, horizontal=True)
-        data['typologie'] = st.selectbox("Typologie du logement", ["T1", "T2", "T3", "T4", "T5", "T6", "Autre"], index=["T1", "T2", "T3", "T4", "T5", "T6", "Autre"].index(init_data.get('typologie', 'T3')))
-        data['surface_mesuree'] = st.number_input("Surface mesurée (m²)", min_value=0.0, value=float(init_data.get('surface_mesuree', 45.0)), step=0.5)
-        data['surface_declaree'] = st.number_input("Surface déclarée (m²)", min_value=0.0, value=float(init_data.get('surface_declaree', 48.0)), step=0.5)
-        data['hauteur_plafond'] = st.number_input("Hauteur sous plafond (m)", min_value=0.0, value=float(init_data.get('hauteur_plafond', 2.50)), step=0.05)
+        data['type_logement'] = st.radio("Type de logement", ["Collectif", "Individuel", "S.O."], index=0 if init_data.get('type_logement') == "Collectif" else 1, horizontal=True)
+        data['typologie'] = st.selectbox("Typologie du logement", ["T1", "T2", "T3", "T4", "T5", "T6", "Autre", "S.O."], index=["T1", "T2", "T3", "T4", "T5", "T6", "Autre", "S.O."].index(init_data.get('typologie', 'T3')))
         
-        opts_eclairage = ["Insuffisant", "Moyen", "Satisfaisant", "Bon"]
+        data['surface_mesuree'] = st.number_input("Surface mesurée (m²) [0 = S.O.]", min_value=0.0, value=float(init_data.get('surface_mesuree', 45.0)), step=0.5)
+        data['surface_declaree'] = st.number_input("Surface déclarée (m²) [0 = S.O.]", min_value=0.0, value=float(init_data.get('surface_declaree', 48.0)), step=0.5)
+        data['hauteur_plafond'] = st.number_input("Hauteur sous plafond (m) [0 = S.O.]", min_value=0.0, value=float(init_data.get('hauteur_plafond', 2.50)), step=0.05)
+        
+        opts_eclairage = ["Insuffisant", "Moyen", "Satisfaisant", "Bon", "S.O."]
         idx_ecl = opts_eclairage.index(init_data.get('eclairage_naturel', 'Satisfaisant')) if init_data.get('eclairage_naturel') in opts_eclairage else 2
         data['eclairage_naturel'] = st.select_slider("Éclairage naturel", options=opts_eclairage, value=opts_eclairage[idx_ecl])
     with col2:
-        opts_chauff = ["Gaz individuel", "Gaz collectif", "Électricité", "Fioul / Autres"]
+        opts_chauff = ["Gaz individuel", "Gaz collectif", "Électricité", "Fioul / Autres", "S.O."]
         idx_ch = opts_chauff.index(init_data.get('chauffage', 'Gaz individuel')) if init_data.get('chauffage') in opts_chauff else 0
         data['chauffage'] = st.selectbox("Type de chauffage", opts_chauff, index=idx_ch)
         
-        data['date_entree'] = st.text_input("Date d'entrée dans le logement", value=init_data.get('date_entree', ''), placeholder="Ex: 01/05/2022")
-        data['loyer'] = st.number_input("Loyer mensuel charges comprises (€)", min_value=0, value=int(init_data.get('loyer', 750)))
-        data['mode_paiement'] = st.selectbox("Mode de paiement", ["Virement", "Chèque", "Prélèvement", "Espèces", "CAF direct"])
+        data['date_entree'] = st.text_input("Date d'entrée dans le logement", value=init_data.get('date_entree', ''), placeholder="Ex: 01/05/2022 ou S.O.")
+        data['loyer'] = st.number_input("Loyer mensuel charges comprises (€) [0 = S.O.]", min_value=0, value=int(init_data.get('loyer', 750)))
+        data['mode_paiement'] = st.selectbox("Mode de paiement", ["Virement", "Chèque", "Prélèvement", "Espèces", "CAF direct", "S.O."])
         data['nb_occupants'] = st.number_input("Nombre total d'occupants", min_value=1, value=int(init_data.get('nb_occupants', 3)))
         data['nb_enfants'] = st.number_input("Nombre d'enfants", min_value=0, value=int(init_data.get('nb_enfants', 1)))
-        data['personnes_presentes'] = st.text_input("Personnes présentes lors de la visite", value=init_data.get('personnes_presentes', 'Occupant, Inspecteur Santé'))
-        data['conditions_visite'] = st.selectbox("Conditions de visite", ["Normales", "Accès partiel", "Accès refusé", "Contestées"])
+        
+        st.markdown("---")
+        st.markdown("##### 👥 Personnes présentes lors de la visite")
+        st.caption("Ajout rapide des agents sanitaires de la Ville de Clamart :")
+        
+        col_agent1, col_agent2 = st.columns(2)
+        with col_agent1:
+            chk_barry = st.checkbox("BARRY Mamadou (Technicien Hygiène & Sécurité)", value=True)
+        with col_agent2:
+            chk_manouvrier = st.checkbox("MANOUVRIER Perrine (Contrôleuse Hygiène)", value=False)
+            
+        agents_list = []
+        if chk_barry:
+            agents_list.append("BARRY Mamadou (Technicien Hygiène et Sécurité)")
+        if chk_manouvrier:
+            agents_list.append("MANOUVRIER Perrine (Contrôleuse Hygiène Communale)")
+            
+        autre_present = st.text_input("Autres personnes présentes (ex: M. DUPONT locataire)", value=init_data.get('autre_present', 'Occupant(s)'))
+        if autre_present and autre_present.strip():
+            agents_list.append(autre_present.strip())
+            
+        data['personnes_presentes'] = ", ".join(agents_list)
+        st.caption(f"📌 Liste enregistrée : *{data['personnes_presentes']}*")
+        
+        data['conditions_visite'] = st.selectbox("Conditions de visite", ["Normales", "Accès partiel", "Accès refusé", "Contestées", "S.O."])
 
     st.markdown("---")
     st.subheader("🚪 Configuration dynamique des pièces du logement")
     
-    # 1. Calcul automatique du nombre de chambres selon la typologie sélectionnée
     typo_bedrooms_map = {
-        "T1": 0,
-        "T2": 1,
-        "T3": 2,
-        "T4": 3,
-        "T5": 4,
-        "T6": 5,
-        "Autre": 1
+        "T1": 0, "T2": 1, "T3": 2, "T4": 3, "T5": 4, "T6": 5, "Autre": 1, "S.O.": 1
     }
     nb_chambres_auto = typo_bedrooms_map.get(data['typologie'], 1)
     
@@ -502,11 +737,9 @@ with tab2:
     
     col_p1, col_p2 = st.columns(2)
     with col_p1:
-        # Permettre d'ajuster le nombre de chambres si besoin
         data['nb_chambres'] = st.number_input("Nombre de chambres à inspecter", min_value=0, max_value=10, value=int(init_data.get('nb_chambres', nb_chambres_auto)))
         
     with col_p2:
-        # Pièces annexes pré-définies sélectionnables
         extra_options_preset = ["Buanderie", "Cave", "Garage", "Cellier", "Dressing", "Balcon / Terrasse", "Combles", "Entrée / Couloir", "Débarras", "Mezzanine"]
         data['extra_pieces_selected'] = st.multiselect(
             "➕ Ajouter des pièces annexes (sélection rapide) :",
@@ -514,7 +747,6 @@ with tab2:
             default=init_data.get('extra_pieces_selected', [])
         )
     
-    # Champ pour ajouter une pièce personnalisée spécifique
     custom_piece_input = st.text_input("✍️ Ajouter une autre pièce personnalisée (ex: Véranda, Atelier, Chaufferie...)", value="", placeholder="Tapez le nom de la pièce et appuyez sur Entrée")
     if 'custom_pieces_list' not in st.session_state:
         st.session_state['custom_pieces_list'] = init_data.get('custom_pieces_list', [])
@@ -535,7 +767,6 @@ with tab2:
 # -----------------------------------------------------------------------------
 # Construction de la Liste Complète Dynamique des Pièces
 # -----------------------------------------------------------------------------
-# Pièces de base obligatoires
 active_pieces = [
     ("cuisine", "Cuisine"),
     ("sejour", "Séjour"),
@@ -543,16 +774,13 @@ active_pieces = [
     ("sdb", "Salle de bain")
 ]
 
-# Chambres générées automatiquement selon le choix
-for ch_idx in range(1, data['nb_chambres'] + 1):
+for ch_idx in range(1, int(data.get('nb_chambres', 1)) + 1):
     active_pieces.append((f"ch{ch_idx}", f"Chambre {ch_idx}"))
 
-# Pièces annexes sélectionnées (Buanderie, Cave, Garage...)
 for ext_p in data['extra_pieces_selected']:
     slug_ext = ext_p.lower().replace(" ", "_").replace("/", "_")
     active_pieces.append((f"ext_{slug_ext}", ext_p))
 
-# Pièces personnalisées saisies au clavier
 for cust_p in data['custom_pieces_list']:
     slug_cust = cust_p.lower().replace(" ", "_").replace("/", "_")
     active_pieces.append((f"cust_{slug_cust}", cust_p))
@@ -576,7 +804,6 @@ with tab3:
         txt_obs = st.text_area(f"Observations détaillées - {piece_name}", value=base_obs, key=f"txt_{key_prefix}", height=95)
         return txt_obs
 
-    # Dictionnaire des observations collectées
     pieces_observations_dict = {}
     
     for key_prefix, piece_name in active_pieces:
@@ -595,7 +822,9 @@ with tab3:
 
 with tab4:
     st.markdown('<div class="card-box"><div class="card-title">📸 Photos Terrain & Annexe Photographique</div>', unsafe_allow_html=True)
-    st.caption("Prenez des clichés avec l'appareil photo de la tablette ou joignez des fichiers images.")
+    st.caption("Prenez des clichés avec l'appareil photo de la tablette ou joignez des fichiers images, puis associez chaque photo à sa pièce.")
+    
+    room_options = [piece_name for _, piece_name in active_pieces] + ["Général / Logement"]
     
     col_cam, col_upload = st.columns(2)
     photos_captured = []
@@ -604,25 +833,48 @@ with tab4:
         st.markdown("##### 📷 Caméra en direct")
         camera_photo = st.camera_input("Prendre une photo")
         if camera_photo:
-            cap_cam = st.text_input("Légende de la photo prise", value="Constat terrain")
-            photos_captured.append((camera_photo.getvalue(), cap_cam))
-            st.image(camera_photo, caption="Aperçu caméra", width=280)
+            room_cam = st.selectbox("Pièce concernée (Caméra)", room_options, index=0, key="room_cam_sel")
+            cap_cam = st.text_input("Légende / Observation photo", value="Constat terrain", key="cap_cam_txt")
+            photos_captured.append((camera_photo.getvalue(), room_cam, cap_cam))
+            st.image(camera_photo, caption=f"Aperçu caméra [{room_cam}] : {cap_cam}", width=280)
 
     with col_upload:
         st.markdown("##### 🖼️ Fichiers images")
         uploaded_files = st.file_uploader("Sélectionner une ou plusieurs photos", type=["jpg", "jpeg", "png"], accept_multiple_files=True)
         if uploaded_files:
             for idx, file in enumerate(uploaded_files):
-                cap_file = st.text_input(f"Légende pour {file.name}", value=f"Photo - {file.name}", key=f"cap_file_{idx}")
-                photos_captured.append((file.getvalue(), cap_file))
-                st.image(file, caption=f"Aperçu : {file.name}", width=230)
+                st.markdown(f"**Photo {idx+1} : {file.name}**")
+                col_img_up, col_meta_up = st.columns([1, 2])
+                with col_img_up:
+                    st.image(file, width=140)
+                with col_meta_up:
+                    room_file = st.selectbox(f"Pièce pour {file.name}", room_options, index=0, key=f"room_file_{idx}")
+                    cap_file = st.text_input(f"Légende / Observation", value=f"Photo - {file.name}", key=f"cap_file_{idx}")
+                    photos_captured.append((file.getvalue(), room_file, cap_file))
+                st.markdown("---")
     st.markdown('</div>', unsafe_allow_html=True)
 
 with tab5:
-    st.markdown('<div class="card-box"><div class="card-title">⚖️ Prescriptions & Conclusion</div>', unsafe_allow_html=True)
+    st.markdown('<div class="card-box"><div class="card-title">⚖️ Avis Sanitaire, Prescriptions & Conclusion</div>', unsafe_allow_html=True)
+    
+    st.markdown("### ☣️ 1. Avis Sanitaire (Encadré dédié dans le rapport)")
+    quick_avis = st.selectbox("Préréglages d'avis sanitaire :", [
+        "Personnalisé / Libellé ci-dessous",
+        AVIS_SANITAIRE_TYPE_HUMIDITE,
+        AVIS_SANITAIRE_TYPE_ELECTRICITE,
+        AVIS_SANITAIRE_TYPE_VENTILATION,
+        AVIS_SANITAIRE_TYPE_CONFORME
+    ])
+    val_avis = init_data.get('avis_sanitaire', AVIS_SANITAIRE_TYPE_HUMIDITE)
+    if quick_avis != "Personnalisé / Libellé ci-dessous":
+        val_avis = quick_avis
+    data['avis_sanitaire'] = st.text_area("Formulation de l'Avis Sanitaire du Service :", value=val_avis, height=110)
+    
+    st.markdown("---")
+    st.markdown("### 🔨 2. Prescriptions")
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown("##### 🔨 À charge du PROPRIÉTAIRE")
+        st.markdown("##### À charge du PROPRIÉTAIRE / BAILLEUR")
         quick_prop = st.multiselect(
             "Prescriptions types (Propriétaire)",
             ["Remise en état du système de ventilation (VMC/Grilles)", "Traitement des infiltrations d'eau en façade/toiture", "Remise aux normes de l'installation électrique", "Changement du corps de chauffe / Radiateurs", "Réparation de la plomberie et fuites sous évier"]
@@ -630,10 +882,10 @@ with tab5:
         base_p = init_data.get("prescriptions_proprio", "")
         if quick_prop:
             base_p += "\n• " + "\n• ".join(quick_prop)
-        data['prescriptions_proprio'] = st.text_area("Prescriptions propriétaire détaillées", value=base_p, height=140)
+        data['prescriptions_proprio'] = st.text_area("Prescriptions propriétaire détaillées", value=base_p, height=130)
         
     with col2:
-        st.markdown("##### 🧹 À charge du LOCATAIRE")
+        st.markdown("##### À charge du LOCATAIRE / OCCUPANT")
         quick_loc = st.multiselect(
             "Prescriptions types (Locataire)",
             ["Nettoyage et désinfection des moisissures", "Aération régulière du logement (2x10min/jour)", "Entretien et désobstruction des bouches d'aération", "Dégagement des encombrants dans le logement"]
@@ -641,10 +893,14 @@ with tab5:
         base_l = init_data.get("prescriptions_locataire", "")
         if quick_loc:
             base_l += "\n• " + "\n• ".join(quick_loc)
-        data['prescriptions_locataire'] = st.text_area("Prescriptions locataire détaillées", value=base_l, height=140)
+        data['prescriptions_locataire'] = st.text_area("Prescriptions locataire détaillées", value=base_l, height=130)
 
-    st.markdown("##### 📝 Conclusion Globale du Rapport")
-    data['conclusion'] = st.text_area("Synthèse générale d'inspection", value=init_data.get("conclusion", TEXTE_CONCLUSION_STANDARD), height=180)
+    st.markdown("---")
+    st.markdown("### 📜 3. Conclusion du Rapport")
+    st.info("ℹ️ **Information :** Les 3 derniers paragraphes réglementaires de la conclusion (délai de 2 mois, contre-visite HSST et suites juridiques) sont **immuables et automatiquement insérés** en fin de document Word. Vous pouvez saisir ci-dessous un 1er paragraphe spécifique au cas si nécessaire.")
+    
+    data['conclusion_specifique'] = st.text_area("Paragraphe de synthèse spécifique (Optionnel) :", value=init_data.get("conclusion_specifique", ""), height=90, placeholder="Ex: La présence de moisissures observée dans le logement est susceptible de porter atteinte à la santé des occupants...")
+
     st.markdown('</div>', unsafe_allow_html=True)
 
 with tab6:
@@ -655,7 +911,7 @@ with tab6:
     with col_exp1:
         st.markdown("### 📄 Rapport Word Officiel (.docx)")
         if photos_captured:
-            st.success(f"📸 **{len(photos_captured)} photo(s)** prêtes à être intégrées dans l'annexe photographique.")
+            st.success(f"📸 **{len(photos_captured)} photo(s)** prêtes à être intégrées dans l'annexe photographique en grille 2x2.")
             
         docx_buffer = create_docx_report(data, photos_captured, pieces_observations_dict)
         file_name_docx = f"Rapport_Hygiene_{data.get('ref_rapport', 'Saisie')}.docx"
@@ -671,11 +927,9 @@ with tab6:
         st.markdown("### 💾 Sauvegarde du Brouillon (.json)")
         st.caption("Générez le fichier JSON pour reprendre la saisie ultérieurement ou la sauvegarder.")
         
-        # Préparation du dictionnaire exportable
         export_payload = data.copy()
         export_payload['pieces_observations_dict'] = pieces_observations_dict
         
-        # Conversion du payload en octets UTF-8
         json_str = json.dumps(export_payload, ensure_ascii=False, indent=2)
         json_bytes = json_str.encode('utf-8')
         file_name_json = f"Brouillon_{data.get('ref_rapport', 'Saisie')}.json"
@@ -689,5 +943,5 @@ with tab6:
     st.markdown('</div>', unsafe_allow_html=True)
 
 st.markdown("---")
-st.caption("Ville de Clamart — Direction Hygiène, Sécurité et Santé au Travail | Application officielle développée pour les inspecteurs de l'habitat.")
+st.caption("Ville de Clamart — Direction Hygiène, Sécurité et Santé au Travail | Application officielle développée pour les inspecteurs de l&rsquo;habitat.")
 
