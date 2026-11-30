@@ -11,6 +11,20 @@ import base64
 from datetime import date
 from PIL import Image
 
+def safe_float(val, default=0.0):
+    try:
+        if val is None: return default
+        return float(val)
+    except (ValueError, TypeError):
+        return default
+
+def safe_int(val, default=0):
+    try:
+        if val is None: return default
+        return int(float(val))
+    except (ValueError, TypeError):
+        return default
+
 # -----------------------------------------------------------------------------
 # Configuration de la page Streamlit pour tablette / mobile
 # -----------------------------------------------------------------------------
@@ -421,10 +435,17 @@ def create_docx_report(data, photos_list, pieces_dict):
     table_desc.alignment = WD_TABLE_ALIGNMENT.CENTER
     table_desc.autofit = False
     
-    surf_m = f"{data.get('surface_mesuree', 'S.O.')} m²" if data.get('surface_mesuree') and float(data.get('surface_mesuree', 0)) > 0 else "S.O. / Non mesurée"
-    surf_d = f"{data.get('surface_declaree', 'S.O.')} m²" if data.get('surface_declaree') and float(data.get('surface_declaree', 0)) > 0 else "S.O."
-    hsp_txt = f"{data.get('hauteur_plafond', 'S.O.')} m" if data.get('hauteur_plafond') and float(data.get('hauteur_plafond', 0)) > 0 else "S.O."
-    loyer_txt = f"{data.get('loyer', 'S.O.')} € ({data.get('mode_paiement', 'S.O.')})" if data.get('loyer') and int(data.get('loyer', 0)) > 0 else "S.O."
+    surf_m_val = safe_float(data.get('surface_mesuree', 0))
+    surf_m = f"{surf_m_val} m²" if surf_m_val > 0 else "S.O. / Non mesurée"
+    
+    surf_d_val = safe_float(data.get('surface_declaree', 0))
+    surf_d = f"{surf_d_val} m²" if surf_d_val > 0 else "S.O."
+    
+    hsp_val = safe_float(data.get('hauteur_plafond', 0))
+    hsp_txt = f"{hsp_val} m" if hsp_val > 0 else "S.O."
+    
+    loyer_val = safe_int(data.get('loyer', 0))
+    loyer_txt = f"{loyer_val} € ({data.get('mode_paiement', 'S.O.')})" if loyer_val > 0 else "S.O."
     
     desc_rows = [
         [f"Type de logement : {data.get('type_logement', 'S.O.')}", f"Typologie : {data.get('typologie', 'S.O.')}"],
@@ -682,9 +703,9 @@ with tab2:
         data['type_logement'] = st.radio("Type de logement", ["Collectif", "Individuel", "S.O."], index=0 if init_data.get('type_logement') == "Collectif" else 1, horizontal=True)
         data['typologie'] = st.selectbox("Typologie du logement", ["T1", "T2", "T3", "T4", "T5", "T6", "Autre", "S.O."], index=["T1", "T2", "T3", "T4", "T5", "T6", "Autre", "S.O."].index(init_data.get('typologie', 'T3')))
         
-        data['surface_mesuree'] = st.number_input("Surface mesurée (m²) [0 = S.O.]", min_value=0.0, value=float(init_data.get('surface_mesuree', 45.0)), step=0.5)
-        data['surface_declaree'] = st.number_input("Surface déclarée (m²) [0 = S.O.]", min_value=0.0, value=float(init_data.get('surface_declaree', 48.0)), step=0.5)
-        data['hauteur_plafond'] = st.number_input("Hauteur sous plafond (m) [0 = S.O.]", min_value=0.0, value=float(init_data.get('hauteur_plafond', 2.50)), step=0.05)
+        data['surface_mesuree'] = st.number_input("Surface mesurée (m²) [0 = S.O.]", min_value=0.0, value=safe_float(init_data.get('surface_mesuree', 45.0), 45.0), step=0.5)
+        data['surface_declaree'] = st.number_input("Surface déclarée (m²) [0 = S.O.]", min_value=0.0, value=safe_float(init_data.get('surface_declaree', 48.0), 48.0), step=0.5)
+        data['hauteur_plafond'] = st.number_input("Hauteur sous plafond (m) [0 = S.O.]", min_value=0.0, value=safe_float(init_data.get('hauteur_plafond', 2.50), 2.50), step=0.05)
         
         opts_eclairage = ["Insuffisant", "Moyen", "Satisfaisant", "Bon", "S.O."]
         idx_ecl = opts_eclairage.index(init_data.get('eclairage_naturel', 'Satisfaisant')) if init_data.get('eclairage_naturel') in opts_eclairage else 2
@@ -695,10 +716,10 @@ with tab2:
         data['chauffage'] = st.selectbox("Type de chauffage", opts_chauff, index=idx_ch)
         
         data['date_entree'] = st.text_input("Date d'entrée dans le logement", value=init_data.get('date_entree', ''), placeholder="Ex: 01/05/2022 ou S.O.")
-        data['loyer'] = st.number_input("Loyer mensuel charges comprises (€) [0 = S.O.]", min_value=0, value=int(init_data.get('loyer', 750)))
+        data['loyer'] = st.number_input("Loyer mensuel charges comprises (€) [0 = S.O.]", min_value=0, value=safe_int(init_data.get('loyer', 750), 750))
         data['mode_paiement'] = st.selectbox("Mode de paiement", ["Virement", "Chèque", "Prélèvement", "Espèces", "CAF direct", "S.O."])
-        data['nb_occupants'] = st.number_input("Nombre total d'occupants", min_value=1, value=int(init_data.get('nb_occupants', 3)))
-        data['nb_enfants'] = st.number_input("Nombre d'enfants", min_value=0, value=int(init_data.get('nb_enfants', 1)))
+        data['nb_occupants'] = st.number_input("Nombre total d'occupants", min_value=1, value=max(1, safe_int(init_data.get('nb_occupants', 3), 3)))
+        data['nb_enfants'] = st.number_input("Nombre d'enfants", min_value=0, value=max(0, safe_int(init_data.get('nb_enfants', 1), 1)))
         
         st.markdown("---")
         st.markdown("##### 👥 Personnes présentes lors de la visite")
@@ -737,7 +758,7 @@ with tab2:
     
     col_p1, col_p2 = st.columns(2)
     with col_p1:
-        data['nb_chambres'] = st.number_input("Nombre de chambres à inspecter", min_value=0, max_value=10, value=int(init_data.get('nb_chambres', nb_chambres_auto)))
+        data['nb_chambres'] = st.number_input("Nombre de chambres à inspecter", min_value=0, max_value=10, value=max(0, safe_int(init_data.get('nb_chambres', nb_chambres_auto), nb_chambres_auto)))
         
     with col_p2:
         extra_options_preset = ["Buanderie", "Cave", "Garage", "Cellier", "Dressing", "Balcon / Terrasse", "Combles", "Entrée / Couloir", "Débarras", "Mezzanine"]
@@ -914,11 +935,15 @@ with tab6:
             st.success(f"📸 **{len(photos_captured)} photo(s)** prêtes à être intégrées dans l'annexe photographique en grille 2x2.")
             
         docx_buffer = create_docx_report(data, photos_captured, pieces_observations_dict)
-        file_name_docx = f"Rapport_Hygiene_{data.get('ref_rapport', 'Saisie')}.docx"
+        raw_ref = str(data.get('ref_rapport', 'Saisie'))
+        clean_ref = "".join(c for c in raw_ref if c.isalnum() or c in ('-', '_')).strip()
+        if not clean_ref:
+            clean_ref = "Saisie"
+        file_name_docx = f"Rapport_Hygiene_{clean_ref}.docx"
         
         st.download_button(
             label="📥 Télécharger le Rapport Officiel (.docx)",
-            data=docx_buffer,
+            data=docx_buffer.getvalue(),
             file_name=file_name_docx,
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
@@ -932,7 +957,7 @@ with tab6:
         
         json_str = json.dumps(export_payload, ensure_ascii=False, indent=2)
         json_bytes = json_str.encode('utf-8')
-        file_name_json = f"Brouillon_{data.get('ref_rapport', 'Saisie')}.json"
+        file_name_json = f"Brouillon_{clean_ref}.json"
         
         st.download_button(
             label="💾 Exporter le Brouillon (.json)",
