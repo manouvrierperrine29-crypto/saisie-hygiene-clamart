@@ -612,7 +612,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     set_cell_border(cell_prop, left={'val': 'single', 'sz': '18', 'color': 'D97706'})
     
     p1 = cell_prop.paragraphs[0]
-    r1 = p1.add_run("🔨 Prescriptions à la charge du PROPRIÉTAIRE / BAILLEUR :\n")
+    r1 = p1.add_run("Prescriptions à la charge du PROPRIÉTAIRE / BAILLEUR :\n")
     r1.bold = True
     r1.underline = True
     r1.font.color.rgb = RGBColor(0x7C, 0x2D, 0x12)
@@ -625,7 +625,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     set_cell_border(cell_loc, left={'val': 'single', 'sz': '18', 'color': '0056B3'})
     
     p2 = cell_loc.paragraphs[0]
-    r2 = p2.add_run("🧹 Prescriptions à la charge du LOCATAIRE / OCCUPANT :\n")
+    r2 = p2.add_run("Prescriptions à la charge du LOCATAIRE / OCCUPANT :\n")
     r2.bold = True
     r2.underline = True
     r2.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
