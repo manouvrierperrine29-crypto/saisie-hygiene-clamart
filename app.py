@@ -153,7 +153,7 @@ st.markdown("""
     <div class="clamart-header">
         <div>
             <div class="clamart-title">🏛️ Ville de Clamart — Hygiène & Salubrité</div>
-            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v14 Conforme DHSST)</div>
+            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v18 Conforme DHSST)</div>
         </div>
         <div class="clamart-badge">
             Inspection Habitat
@@ -341,18 +341,13 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
         
-        # En-tête de page discret
+        # En-tête différent pour la première page (logo présent uniquement sur la page 1)
+        section.different_first_page_header_footer = True
+        
+        # En-tête des pages suivantes (pages 2+) : discret et sans logo
         header = section.header
-        p_hdr = header.paragraphs[0]
+        p_hdr = header.paragraphs[0] if header.paragraphs else header.add_paragraph()
         p_hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        # Insertion du logo dans l'en-tête s'il est fourni
-        if logo_bytes:
-            try:
-                r_img = p_hdr.add_run()
-                r_img.add_picture(io.BytesIO(logo_bytes), height=Inches(0.45))
-                r_img.add_text("   ")
-            except Exception as logo_err:
-                pass
         r_h = p_hdr.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
         r_h.font.name = 'Arial'
         r_h.font.size = Pt(8.5)
@@ -364,22 +359,51 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     font.size = Pt(10)
     font.color.rgb = RGBColor(0x22, 0x22, 0x22)
 
-    # Date à droite
-    p_header = doc.add_paragraph()
-    p_header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r_hdr = p_header.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
+    # -------------------------------------------------------------------------
+    # HAUT DE PAGE 1 : LOGO EN GRAND À GAUCHE & DATE À DROITE
+    # -------------------------------------------------------------------------
+    table_top = doc.add_table(rows=1, cols=2)
+    table_top.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table_top.autofit = False
+    
+    cell_logo, cell_date = table_top.rows[0].cells
+    cell_logo.width = Inches(4.5)
+    cell_date.width = Inches(2.5)
+    
+    set_cell_margins(cell_logo, top=0, bottom=0, left=0, right=0)
+    set_cell_margins(cell_date, top=0, bottom=0, left=0, right=0)
+    
+    # 1. Logo plus grand en haut à gauche
+    p_logo = cell_logo.paragraphs[0]
+    p_logo.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    if logo_bytes:
+        try:
+            p_logo.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(1.1))
+        except Exception:
+            r_fallback = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
+            r_fallback.bold = True
+            r_fallback.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+    else:
+        r_fallback = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
+        r_fallback.bold = True
+        r_fallback.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+
+    # 2. Date à droite
+    p_date = cell_date.paragraphs[0]
+    p_date.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    r_hdr = p_date.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
     r_hdr.bold = True
+    r_hdr.font.name = 'Arial'
     r_hdr.font.size = Pt(10)
 
-    # Service émetteur retiré (intégré au logo d'en-tête)
-
-    # Titre Principal Encadré
+    # Titre Principal avec espace nettement plus aéré
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_title.paragraph_format.space_before = Pt(10)
-    p_title.paragraph_format.space_after = Pt(15)
+    p_title.paragraph_format.space_before = Pt(35)
+    p_title.paragraph_format.space_after = Pt(25)
     r_title = p_title.add_run("RAPPORT DE VISITE D'HYGIÈNE ET DE SALUBRITÉ DE L'HABITAT")
     r_title.bold = True
+    r_title.font.name = 'Arial'
     r_title.font.size = Pt(13)
     r_title.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
 
