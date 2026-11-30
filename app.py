@@ -1,3 +1,4 @@
+DEFAULT_LOGO_B64 = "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"
 import streamlit as st
 import docx
 from docx.shared import Inches, Pt, RGBColor
@@ -152,7 +153,7 @@ st.markdown("""
     <div class="clamart-header">
         <div>
             <div class="clamart-title">🏛️ Ville de Clamart — Hygiène & Salubrité</div>
-            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v10 Pro)</div>
+            <div class="clamart-subtitle">Direction Hygiène, Sécurité et Santé au Travail — Application Saisie Terrain (v14 Conforme DHSST)</div>
         </div>
         <div class="clamart-badge">
             Inspection Habitat
@@ -246,12 +247,15 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### 🖼️ Logo En-tête Word")
     uploaded_logo = st.file_uploader("Logo Officiel Ville de Clamart (.png, .jpg)", type=["png", "jpg", "jpeg"], key="header_logo_uploader")
-    logo_bytes_to_use = None
     if uploaded_logo is not None:
         logo_bytes_to_use = uploaded_logo.getvalue()
         st.success("✅ Logo personnalisé chargé pour l'en-tête !")
     else:
-        st.caption("ℹ️ Vous pouvez importer le fichier image du logo de la Ville de Clamart ici.")
+        try:
+            logo_bytes_to_use = base64.b64decode(DEFAULT_LOGO_B64)
+            st.info("ℹ️ Logo officiel de la Ville de Clamart pré-enregistré par défaut.")
+        except Exception:
+            logo_bytes_to_use = None
 
     st.markdown("---")
     uploaded_json = st.file_uploader("📥 Importer un brouillon (.json)", type=["json"])
@@ -317,6 +321,18 @@ def add_heading_styled(doc, text, level=1):
 # -----------------------------------------------------------------------------
 def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     doc = docx.Document()
+
+    def format_cell_with_bold_label(cell, label, val):
+        cell.text = ""
+        p = cell.paragraphs[0]
+        r_lbl = p.add_run(f"{label} : ")
+        r_lbl.bold = True
+        r_lbl.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+        val_str = str(val) if val is not None else ""
+        if val_str.startswith("\n"):
+            p.add_run(val_str)
+        else:
+            p.add_run(val_str)
     
     # Marges standardisées 2 cm partout
     for section in doc.sections:
@@ -355,12 +371,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     r_hdr.bold = True
     r_hdr.font.size = Pt(10)
 
-    # Service émetteur
-    p_service = doc.add_paragraph()
-    r_srv = p_service.add_run("VILLE DE CLAMART\nDirection Hygiène, Sécurité et Santé au Travail\nService Hygiène de l'Habitat")
-    r_srv.bold = True
-    r_srv.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-    r_srv.font.size = Pt(10.5)
+    # Service émetteur retiré (intégré au logo d'en-tête)
 
     # Titre Principal Encadré
     p_title = doc.add_paragraph()
@@ -401,17 +412,18 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     plaignant_txt = data.get('plaignants', 'S.O.') or 'S.O.'
     saisine_txt = data.get('date_saisine', 'S.O.') or 'S.O.'
     
-    row_data = [
-        [f"Référence du rapport : {ref_txt}", f"Date de visite : {date_v_txt}"],
-        [f"Adresse du logement : {adresse_txt}", f"Réf. cadastrale / Année : {cadastre_txt}"],
-        [f"Propriétaire(s) :\n{proprio_txt}", f"Mandataire / Gestionnaire :\n{mandat_txt}"],
-        [f"Plaignant(s) / Saisine :\n{plaignant_txt}", f"Date saisine Ville : {saisine_txt}"]
+    row_data_items = [
+        [("Référence du rapport", ref_txt), ("Date de visite", date_v_txt)],
+        [("Adresse du logement", adresse_txt), ("Réf. cadastrale / Année", cadastre_txt)],
+        [("Propriétaire(s)", f"\n{proprio_txt}"), ("Mandataire / Gestionnaire", f"\n{mandat_txt}")],
+        [("Plaignant(s) / Saisine", f"\n{plaignant_txt}"), ("Date saisine Ville", saisine_txt)]
     ]
     
-    for i, row in enumerate(row_data):
+    for i, row_item in enumerate(row_data_items):
         cells = table_id.rows[i+1].cells
         for j in range(2):
-            cells[j].text = row[j]
+            lbl, val_t = row_item[j]
+            format_cell_with_bold_label(cells[j], lbl, val_t)
             cells[j].width = col_widths[j]
             set_cell_margins(cells[j], top=100, bottom=100, left=120, right=120)
             set_cell_background(cells[j], "F8F9FA" if i % 2 == 0 else "FFFFFF")
@@ -437,9 +449,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     set_cell_border(c_ctx, left={'val': 'single', 'sz': '18', 'color': '003366'})
     
     p_ctx = c_ctx.paragraphs[0]
-    r_ctx_title = p_ctx.add_run("Motif de l&rsquo;intervention et contexte de la visite :\n")
-    r_ctx_title.bold = True
-    r_ctx_title.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+    p_ctx.text = ""
     p_ctx.add_run(data.get("contexte", CONTEXTE_TYPE_PLAINTE))
     
     doc.add_paragraph().paragraph_format.space_after = Pt(4)
@@ -465,19 +475,20 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     loyer_val = safe_int(data.get('loyer', 0))
     loyer_txt = f"{loyer_val} € ({data.get('mode_paiement', 'S.O.')})" if loyer_val > 0 else "S.O."
     
-    desc_rows = [
-        [f"Type de logement : {data.get('type_logement', 'S.O.')}", f"Typologie : {data.get('typologie', 'S.O.')}"],
-        [f"Surface mesurée : {surf_m}", f"Surface déclarée : {surf_d}"],
-        [f"Hauteur sous plafond : {hsp_txt}", f"Éclairage naturel : {data.get('eclairage_naturel', 'S.O.')}"],
-        [f"Type de chauffage : {data.get('chauffage', 'S.O.')}", f"Date d'entrée : {data.get('date_entree', 'S.O.') or 'S.O.'}"],
-        [f"Loyer + charges : {loyer_txt}", f"Occupants : {data.get('nb_occupants', 'S.O.')} (dont {data.get('nb_enfants', '0')} enfant(s))"],
-        [f"Personnes présentes :\n{data.get('personnes_presentes', 'S.O.')}", f"Conditions de visite : {data.get('conditions_visite', 'Normales')}"]
+    desc_rows_items = [
+        [("Type de logement", data.get('type_logement', 'S.O.')), ("Typologie", data.get('typologie', 'S.O.'))],
+        [("Surface mesurée", surf_m), ("Surface déclarée", surf_d)],
+        [("Hauteur sous plafond", hsp_txt), ("Éclairage naturel", data.get('eclairage_naturel', 'S.O.'))],
+        [("Type de chauffage", data.get('chauffage', 'S.O.')), ("Date d'entrée", data.get('date_entree', 'S.O.') or 'S.O.')],
+        [("Loyer + charges", loyer_txt), ("Occupants", f"{data.get('nb_occupants', 'S.O.')} (dont {data.get('nb_enfants', '0')} enfant(s))")],
+        [("Personnes présentes", f"\n{data.get('personnes_presentes', 'S.O.')}"), ("Conditions de visite", data.get('conditions_visite', 'Normales'))]
     ]
     
-    for i, row in enumerate(desc_rows):
+    for i, row_item in enumerate(desc_rows_items):
         cells = table_desc.rows[i].cells
         for j in range(2):
-            cells[j].text = row[j]
+            lbl, val_t = row_item[j]
+            format_cell_with_bold_label(cells[j], lbl, val_t)
             cells[j].width = col_widths[j]
             set_cell_margins(cells[j], top=80, bottom=80, left=120, right=120)
             set_cell_background(cells[j], "FAFAFA")
@@ -548,12 +559,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
                      right={'val': 'single', 'sz': '4', 'color': 'CBD5E1'})
 
     p_av = c_avis.paragraphs[0]
-    r_av_t = p_av.add_run("ÉVALUATION DES RISQUES POUR LA SANTÉ ET LA SÉCURITÉ :\n")
-    r_av_t.bold = True
-    r_av_t.font.size = Pt(10.5)
-    r_av_t.font.size = Pt(10)
-    r_av_t.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-    
+    p_av.text = ""
     avis_text = data.get("avis_sanitaire", "").strip()
     if not avis_text:
         avis_text = AVIS_SANITAIRE_TYPE_HUMIDITE
@@ -578,6 +584,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     p1 = cell_prop.paragraphs[0]
     r1 = p1.add_run("🔨 Prescriptions à la charge du PROPRIÉTAIRE / BAILLEUR :\n")
     r1.bold = True
+    r1.underline = True
     r1.font.color.rgb = RGBColor(0x7C, 0x2D, 0x12)
     p1.add_run(data.get("prescriptions_proprio", "Néant"))
 
@@ -590,6 +597,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     p2 = cell_loc.paragraphs[0]
     r2 = p2.add_run("🧹 Prescriptions à la charge du LOCATAIRE / OCCUPANT :\n")
     r2.bold = True
+    r2.underline = True
     r2.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
     p2.add_run(data.get("prescriptions_locataire", "Néant"))
 
@@ -896,21 +904,36 @@ with tab3:
 
 with tab4:
     st.markdown('<div class="card-box"><div class="card-title">📸 Photos Terrain & Annexe Photographique</div>', unsafe_allow_html=True)
-    st.caption("Prenez des clichés avec l'appareil photo de la tablette ou joignez des fichiers images, puis associez chaque photo à sa pièce.")
+    st.caption("Prenez des clichés avec la tablette ou joignez des fichiers. Vous pouvez pivoter les photos (0°, 90°, 180°, 270°) directement ci-dessous.")
     
     room_options = [piece_name for _, piece_name in active_pieces] + ["Général / Logement"]
     
     col_cam, col_upload = st.columns(2)
     photos_captured = []
     
+    def rotate_image_bytes(img_bytes, angle):
+        if angle == 0 or not img_bytes:
+            return img_bytes
+        try:
+            im = Image.open(io.BytesIO(img_bytes))
+            im = im.rotate(-angle, expand=True)
+            out = io.BytesIO()
+            im.save(out, format="JPEG" if im.mode == "RGB" else "PNG")
+            return out.getvalue()
+        except Exception:
+            return img_bytes
+
     with col_cam:
         st.markdown("##### 📷 Caméra en direct")
         camera_photo = st.camera_input("Prendre une photo")
         if camera_photo:
+            rot_cam = st.selectbox("🔄 Rotation photo (Caméra)", [0, 90, 180, 270], format_func=lambda x: f"{x}°", key="rot_cam_sel")
             room_cam = st.selectbox("Pièce concernée (Caméra)", room_options, index=0, key="room_cam_sel")
             cap_cam = st.text_input("Légende / Observation photo", value="Constat terrain", key="cap_cam_txt")
-            photos_captured.append((camera_photo.getvalue(), room_cam, cap_cam))
-            st.image(camera_photo, caption=f"Aperçu caméra [{room_cam}] : {cap_cam}", width=280)
+            
+            cam_bytes = rotate_image_bytes(camera_photo.getvalue(), rot_cam)
+            photos_captured.append((cam_bytes, room_cam, cap_cam))
+            st.image(cam_bytes, caption=f"Aperçu caméra [{room_cam}] (Rotation {rot_cam}°) : {cap_cam}", width=280)
 
     with col_upload:
         st.markdown("##### 🖼️ Fichiers images")
@@ -919,12 +942,17 @@ with tab4:
             for idx, file in enumerate(uploaded_files):
                 st.markdown(f"**Photo {idx+1} : {file.name}**")
                 col_img_up, col_meta_up = st.columns([1, 2])
+                
+                raw_b = file.getvalue()
+                rot_file = st.selectbox(f"🔄 Rotation pour {file.name}", [0, 90, 180, 270], format_func=lambda x: f"{x}°", key=f"rot_file_{idx}")
+                final_b = rotate_image_bytes(raw_b, rot_file)
+                
                 with col_img_up:
-                    st.image(file, width=140)
+                    st.image(final_b, width=140, caption=f"Rotation {rot_file}°")
                 with col_meta_up:
                     room_file = st.selectbox(f"Pièce pour {file.name}", room_options, index=0, key=f"room_file_{idx}")
                     cap_file = st.text_input(f"Légende / Observation", value=f"Photo - {file.name}", key=f"cap_file_{idx}")
-                    photos_captured.append((file.getvalue(), room_file, cap_file))
+                    photos_captured.append((final_b, room_file, cap_file))
                 st.markdown("---")
     st.markdown('</div>', unsafe_allow_html=True)
 
