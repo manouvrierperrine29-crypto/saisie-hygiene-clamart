@@ -340,7 +340,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.bottom_margin = Inches(0.8)
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
-        section.header_distance = Inches(0.05)
+        section.header_distance = Inches(0.30)
         
         section.different_first_page_header_footer = True
         
@@ -365,8 +365,8 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         tblPr.append(tblInd)
 
         cell_l, cell_r = tbl_hdr.rows[0].cells
-        cell_l.width = Inches(4.4)
-        cell_r.width = Inches(2.5)
+        cell_l.width = Inches(3.9)
+        cell_r.width = Inches(3.0)
         
         set_cell_margins(cell_l, top=0, bottom=0, left=0, right=0)
         set_cell_margins(cell_r, top=0, bottom=0, left=0, right=0)
