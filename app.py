@@ -379,25 +379,25 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         p_l.paragraph_format.line_spacing = 1
 
         if logo_bytes:
-    try:
-        p_l.add_run().add_picture(
-            io.BytesIO(logo_bytes),
-            height=Cm(5.0)
-        )
+            try:
+                p_l.add_run().add_picture(
+                    io.BytesIO(logo_bytes),
+                    height=Cm(5.0)
+                )
 
-    except Exception:
-        r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
-        r_fb.bold = True
-        r_fb.font.name = 'Calibri'
-        r_fb.font.size = Pt(14)
-        r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+            except Exception:
+                r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
+                r_fb.bold = True
+                r_fb.font.name = 'Calibri'
+                r_fb.font.size = Pt(14)
+                r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
 
-else:
-    r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
-    r_fb.bold = True
-    r_fb.font.name = 'Calibri'
-    r_fb.font.size = Pt(14)
-    r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+        else:
+            r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
+            r_fb.bold = True
+            r_fb.font.name = 'Calibri'
+            r_fb.font.size = Pt(14)
+            r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
             
         # Phrase en haut à droite
         p_r1 = cell_r.paragraphs[0]
