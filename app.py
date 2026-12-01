@@ -353,31 +353,17 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         r_h2.font.size = Pt(8.5)
         r_h2.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
         
-        # En-tête de la PREMIÈRE PAGE (Page 1 uniquement)
+       # En-tête de la PREMIÈRE PAGE (Page 1 uniquement) : Tableau avec Logo 7 cm à gauche et Phrase + Date à droite
         first_hdr = section.first_page_header
         tbl_hdr = first_hdr.add_table(rows=1, cols=2, width=Inches(6.9))
         tbl_hdr.alignment = WD_TABLE_ALIGNMENT.LEFT
 
-        # Supprimer les marges internes des cellules du tableau
-        for cell in tbl_hdr.rows[0].cells:
-            tc = cell._tc
-            tcPr = tc.get_or_add_tcPr()
+        tblPr = tbl_hdr._tbl.tblPr
+        tblInd = OxmlElement('w:tblInd')
+        tblInd.set(qn('w:w'), '-50')
+        tblInd.set(qn('w:type'), 'dxa')
+        tblPr.append(tblInd)
 
-            tcMar = tcPr.first_child_found_in("w:tcMar")
-            if tcMar is None:
-                tcMar = OxmlElement("w:tcMar")
-                tcPr.append(tcMar)
-
-            for side in ("top", "start", "bottom", "end"):
-                node = tcMar.find(qn(f"w:{side}"))
-                if node is None:
-                    node = OxmlElement(f"w:{side}")
-                    tcMar.append(node)
-
-                node.set(qn("w:w"), "0")
-                node.set(qn("w:type"), "dxa")
-
-        # Définition des deux cellules
         cell_l, cell_r = tbl_hdr.rows[0].cells
         cell_l.width = Inches(4.4)
         cell_r.width = Inches(2.5)
