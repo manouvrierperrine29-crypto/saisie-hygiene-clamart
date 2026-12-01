@@ -319,6 +319,48 @@ def add_heading_styled(doc, text, level=1):
 # -----------------------------------------------------------------------------
 # Générateur du Rapport Word Officiel (.docx) Pro & Carré
 # -----------------------------------------------------------------------------
+
+def make_picture_float_top_left(picture, height_cm=5.0, pos_x_cm=0.0, pos_y_cm=0.0):
+    """
+    Convertit une image en ligne (inline) en image flottante (anchor) positionnée
+    exactement au coin haut gauche de la page (0,0 cm par rapport au bord de page).
+    """
+    inline = picture._inline
+    extent = inline.extent
+    docPr = inline.docPr
+    graphic = inline.graphic
+    
+    cy = int(height_cm * 360000)
+    orig_cy = extent.cy
+    orig_cx = extent.cx
+    cx = int(orig_cx * (cy / orig_cy)) if orig_cy > 0 else int(height_cm * 360000)
+
+    pos_x_emu = int(pos_x_cm * 360000)
+    pos_y_emu = int(pos_y_cm * 360000)
+
+    anchor_xml = f'''
+    <wp:anchor {nsdecls('wp', 'a', 'pic', 'r')} distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1">
+      <wp:simplePos x="0" y="0"/>
+      <wp:positionH relativeFrom="page">
+        <wp:posOffset>{pos_x_emu}</wp:posOffset>
+      </wp:positionH>
+      <wp:positionV relativeFrom="page">
+        <wp:posOffset>{pos_y_emu}</wp:posOffset>
+      </wp:positionV>
+      <wp:extent cx="{cx}" cy="{cy}"/>
+      <wp:effectExtent l="0" t="0" r="0" b="0"/>
+      <wp:wrapNone/>
+      <wp:docPr id="{docPr.id}" name="{docPr.name}"/>
+      <wp:cNvGraphicFramePr>
+        <a:graphicFrameLocks noChangeAspect="1"/>
+      </wp:cNvGraphicFramePr>
+      {graphic.xml}
+    </wp:anchor>
+    '''
+    anchor_el = parse_xml(anchor_xml)
+    inline.getparent().replace(inline, anchor_el)
+
+
 def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     doc = docx.Document()
 
@@ -352,62 +394,27 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         r_h2.font.size = Pt(8.5)
         r_h2.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
         
-        # En-tête de la PREMIÈRE PAGE (Page 1 uniquement) : Tableau avec Logo 7 cm à gauche et Phrase + Date à droite
+        # En-tête de la PREMIÈRE PAGE (Page 1 uniquement) : Logo 5 cm ancré au coin supérieur gauche de la page
         first_hdr = section.first_page_header
-        tbl_hdr = first_hdr.add_table(rows=1, cols=2, width=Inches(6.9))
-        tbl_hdr.alignment = WD_TABLE_ALIGNMENT.LEFT
-        
-        tblPr = tbl_hdr._tbl.tblPr
-        tblInd = OxmlElement('w:tblInd')
-        tblInd.set(qn('w:w'), '-115')
-        tblInd.set(qn('w:type'), 'dxa')
-        tblPr.append(tblInd)
-        
-        cell_l, cell_r = tbl_hdr.rows[0].cells
-        cell_l.width = Inches(4.4)
-        cell_r.width = Inches(2.5)
-        
-        set_cell_margins(cell_l, top=0, bottom=0, left=0, right=0)
-        set_cell_margins(cell_r, top=0, bottom=0, left=0, right=0)
-        
-        # Logo 7 cm en haut à gauche dans l'en-tête
-        p_l = cell_l.paragraphs[0]
-        p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p_l.paragraph_format.space_before = Pt(0)
-        p_l.paragraph_format.space_after = Pt(0)
-        p_l.paragraph_format.left_indent = Pt(0)
-        
+        p_hdr1 = first_hdr.paragraphs[0] if first_hdr.paragraphs else first_hdr.add_paragraph()
+        p_hdr1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p_hdr1.paragraph_format.space_before = Pt(0)
+        p_hdr1.paragraph_format.space_after = Pt(0)
+
         if logo_bytes:
             try:
-                p_l.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(7.0 / 2.54))
+                r_pic = p_hdr1.add_run()
+                pic = r_pic.add_picture(io.BytesIO(logo_bytes), height=Cm(5.0))
+                make_picture_float_top_left(pic, height_cm=5.0, pos_x_cm=0.0, pos_y_cm=0.0)
             except Exception:
-                r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
-                r_fb.bold = True
-                r_fb.font.name = 'Calibri'
-                r_fb.font.size = Pt(14)
-                r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-        else:
-            r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
-            r_fb.bold = True
-            r_fb.font.name = 'Calibri'
-            r_fb.font.size = Pt(14)
-            r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-            
-        # Phrase en haut à droite + Date juste en dessous
-        p_r1 = cell_r.paragraphs[0]
-        p_r1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_r1.paragraph_format.space_before = Pt(0)
-        p_r1.paragraph_format.space_after = Pt(4)
-        r_h1 = p_r1.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
+                pass
+        
+        r_h1 = p_hdr1.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité\n")
         r_h1.font.name = 'Calibri'
         r_h1.font.size = Pt(8.5)
         r_h1.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
-        
-        p_r2 = cell_r.add_paragraph()
-        p_r2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_r2.paragraph_format.space_before = Pt(6)
-        p_r2.paragraph_format.space_after = Pt(0)
-        r_d = p_r2.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
+
+        r_d = p_hdr1.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
         r_d.bold = True
         r_d.font.name = 'Calibri'
         r_d.font.size = Pt(10)
