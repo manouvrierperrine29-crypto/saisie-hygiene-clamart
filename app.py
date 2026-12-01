@@ -401,8 +401,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
             p.add_run(val_str)
             
         for run in p.runs:
-            if not run.font.name:
-                run.font.name = 'Calibri'
+            run.font.name = 'Calibri'
             if not run.font.size:
                 run.font.size = Pt(11)
     
@@ -494,7 +493,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         r_d = p_r2.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
         r_d.bold = True
         r_d.font.name = 'Calibri'
-        r_d.font.size = Pt(10)
+        r_d.font.size = Pt(11)
         
     style = doc.styles['Normal']
     font = style.font
@@ -531,7 +530,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     p_h = hdr_cells[0].paragraphs[0]
     p_h.runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
     p_h.runs[0].font.bold = True
-    p_h.runs[0].font.size = Pt(10)
+    p_h.runs[0].font.size = Pt(11)
     
     ref_txt = data.get('ref_rapport', 'S.O.')
     date_v_txt = data.get('date_visite_str', 'S.O.')
