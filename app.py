@@ -402,16 +402,20 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         r_h1.font.name = 'Calibri'
         r_h1.font.size = Pt(8.5)
         r_h1.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
-        
-        p_r2 = cell_r.add_paragraph()
-        p_r2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_r2.paragraph_format.space_before = Pt(6)
-        p_r2.paragraph_format.space_after = Pt(0)
-        r_d = p_r2.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
-        r_d.bold = True
-        r_d.font.name = 'Calibri'
-        r_d.font.size = Pt(10)
 
+    # Date du rapport dans le corps du document, hors en-tête
+    p_date = doc.add_paragraph()
+    p_date.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_date.paragraph_format.space_before = Pt(6)
+    p_date.paragraph_format.space_after = Pt(0)
+
+    r_d = p_date.add_run(
+    f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}"
+    )
+    r_d.bold = True
+    r_d.font.name = 'Calibri'
+    r_d.font.size = Pt(11)
+        
     style = doc.styles['Normal']
     font = style.font
     font.name = 'Calibri'
