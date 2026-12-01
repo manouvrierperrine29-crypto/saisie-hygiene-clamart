@@ -400,7 +400,6 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         p_r1.paragraph_format.space_before = Pt(0)
         p_r1.paragraph_format.space_after = Pt(4)
         p_r1.paragraph_format.right_indent = Inches(0)
-        p_r1.paragraph_format.left_indent = Inches(0.20)
         
         r_h1 = p_r1.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
         r_h1.font.name = 'Calibri'
