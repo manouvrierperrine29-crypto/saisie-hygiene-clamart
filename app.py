@@ -365,8 +365,8 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         tblPr.append(tblInd)
 
         cell_l, cell_r = tbl_hdr.rows[0].cells
-        cell_l.width = Inches(3.9)
-        cell_r.width = Inches(3.0)
+        cell_l.width = Inches(3.5)
+        cell_r.width = Inches(3.4)
         
         set_cell_margins(cell_l, top=0, bottom=0, left=0, right=0)
         set_cell_margins(cell_r, top=0, bottom=0, left=0, right=0)
