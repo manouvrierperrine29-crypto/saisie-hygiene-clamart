@@ -403,7 +403,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         
         r_h1 = p_r1.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
         r_h1.font.name = 'Calibri'
-        r_h1.font.size = Pt(8.5)
+        r_h1.font.size = Pt(5)
         r_h1.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
 
     # Date du rapport dans le corps du document, hors en-tête
