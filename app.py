@@ -373,13 +373,13 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         # Logo 7 cm en haut à gauche dans l'en-tête
         p_l = cell_l.paragraphs[0]
         p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p_l.paragraph_format.space_before = Pt(0)
+        p_l.paragraph_format.space_before = Pt(-10)
         p_l.paragraph_format.space_after = Pt(0)
-        p_l.paragraph_format.left_indent = Pt(0)
+        p_l.paragraph_format.left_indent = Pt(-0.25)
         
         if logo_bytes:
             try:
-                p_l.add_run().add_picture(io.BytesIO(logo_bytes), height=Cm(5.0))
+                p_l.add_run().add_picture(io.BytesIO(logo_bytes), height=Cm(4.5))
             except Exception:
                 r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
                 r_fb.bold = True
