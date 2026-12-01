@@ -345,7 +345,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.different_first_page_header_footer = True
         
         # En-tête des pages suivantes (Pages 2+) : phrase grise en haut à droite sans logo
-       header_p2 = section.header
+        header_p2 = section.header
         p_h2 = header_p2.paragraphs[0] if header_p2.paragraphs else header_p2.add_paragraph()
 
         p_h2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
