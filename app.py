@@ -371,28 +371,66 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         set_cell_margins(cell_l, top=0, bottom=0, left=0, right=0)
         set_cell_margins(cell_r, top=0, bottom=0, left=0, right=300)
         
-       # Logo 7 cm en haut à gauche dans l'en-tête
+       # Logo : positionnement indépendant dans l'en-tête
         p_l = cell_l.paragraphs[0]
         p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p_l.paragraph_format.space_before = Pt(0)
         p_l.paragraph_format.space_after = Pt(0)
         p_l.paragraph_format.line_spacing = 1
-        p_l.paragraph_format.keep_together = True
-        
+
         if logo_bytes:
             try:
-                # Insertion du logo
                 run_logo = p_l.add_run()
                 picture = run_logo.add_picture(
                     io.BytesIO(logo_bytes),
                     height=Cm(5.0)
                 )
 
-                # Identification de l'image
+                # Transformer l'image intégrée en image flottante
                 inline = picture._inline
-                inline.docPr.set("descr", "Logo Ville de Clamart")
+                anchor = OxmlElement('wp:anchor')
 
-            except Exception:
+                anchor.set('distT', '0')
+                anchor.set('distB', '0')
+                anchor.set('distL', '0')
+                anchor.set('distR', '0')
+                anchor.set('simplePos', '0')
+                anchor.set('relativeHeight', '251658240')
+                anchor.set('behindDoc', '0')
+                anchor.set('locked', '0')
+                anchor.set('layoutInCell', '1')
+                anchor.set('allowOverlap', '1')
+
+                simple_pos = OxmlElement('wp:simplePos')
+                simple_pos.set('x', '0')
+                simple_pos.set('y', '0')
+                anchor.append(simple_pos)
+
+                position_h = OxmlElement('wp:positionH')
+                position_h.set('relativeFrom', 'page')
+                pos_offset_h = OxmlElement('wp:posOffset')
+                pos_offset_h.text = '-870'
+                position_h.append(pos_offset_h)
+                anchor.append(position_h)
+
+                position_v = OxmlElement('wp:positionV')
+                position_v.set('relativeFrom', 'page')
+                pos_offset_v = OxmlElement('wp:posOffset')
+                pos_offset_v.text = '0'
+                position_v.append(pos_offset_v)
+                anchor.append(position_v)
+
+                for tag in ('wp:extent', 'wp:effectExtent',
+                            'wp:wrapNone', 'wp:docPr', 'wp:cNvGraphicFramePr',
+                            'a:graphic'):
+                    element = inline.find(qn(tag))
+                    if element is not None:
+                        anchor.append(element)
+
+                picture._inline.getparent().replace(picture._inline, anchor)
+
+            except Exception as e:
+                print("Erreur insertion logo :", e)
                 r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
                 r_fb.bold = True
                 r_fb.font.name = 'Calibri'
