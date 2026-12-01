@@ -394,16 +394,16 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
             r_fb.font.size = Pt(14)
             r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
             
-        # Phrase en haut à droite + Date juste en dessous
+        # Phrase en haut à droite
         p_r1 = cell_r.paragraphs[0]
         p_r1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         p_r1.paragraph_format.space_before = Pt(0)
-        p_r1.paragraph_format.space_after = Pt(4)
+        p_r1.paragraph_format.space_after = Pt(0)
         p_r1.paragraph_format.right_indent = Inches(0)
         
         r_h1 = p_r1.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
         r_h1.font.name = 'Calibri'
-        r_h1.font.size = Pt(5)
+        r_h1.font.size = Pt(8.5)
         r_h1.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
 
     # Date du rapport dans le corps du document, hors en-tête
