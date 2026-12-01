@@ -339,7 +339,8 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.top_margin = Inches(0.8)
         section.bottom_margin = Inches(0.8)
         section.left_margin = Inches(0.8)
-        section.right_margin = Inches(0.15)
+        section.right_margin = Inches(0.8)
+        section.header_distance = Inches(0.05)
         
         section.different_first_page_header_footer = True
         
