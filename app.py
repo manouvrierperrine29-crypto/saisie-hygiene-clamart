@@ -339,7 +339,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.top_margin = Inches(0.8)
         section.bottom_margin = Inches(0.8)
         section.left_margin = Inches(0.8)
-        section.right_margin = Inches(0.8)
+        section.right_margin = Inches(0.15)
         
         section.different_first_page_header_footer = True
         
@@ -373,9 +373,9 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         # Logo 7 cm en haut à gauche dans l'en-tête
         p_l = cell_l.paragraphs[0]
         p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p_l.paragraph_format.space_before = Pt(-10)
+        p_l.paragraph_format.space_before = Pt(0)
         p_l.paragraph_format.space_after = Pt(0)
-        p_l.paragraph_format.left_indent = Inches(-0.25)
+        p_l.paragraph_format.left_indent = Inches(0)
         
         if logo_bytes:
             try:
