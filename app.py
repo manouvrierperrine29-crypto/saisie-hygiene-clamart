@@ -355,7 +355,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         
        # En-tête de la PREMIÈRE PAGE (Page 1 uniquement) : Tableau avec Logo 7 cm à gauche et Phrase + Date à droite
         first_hdr = section.first_page_header
-        tbl_hdr = first_hdr.add_table(rows=1, cols=2, width=Inches(6.9))
+        tbl_hdr = first_hdr.add_table(rows=1, cols=2, width=Inches(7.2))
         tbl_hdr.alignment = WD_TABLE_ALIGNMENT.LEFT
 
         tblPr = tbl_hdr._tbl.tblPr
