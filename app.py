@@ -306,7 +306,7 @@ def add_heading_styled(doc, text, level=1):
     
     r = p.add_run(text)
     r.bold = True
-    r.font.name = 'Arial'
+    r.font.name = 'Calibri'
     
     if level == 1:
         r.font.size = Pt(12)
@@ -341,66 +341,82 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
         
-        # En-tête discret présent sur toutes les pages en haut à droite
-        header = section.header
-        p_hdr = header.paragraphs[0] if header.paragraphs else header.add_paragraph()
-        p_hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        r_h = p_hdr.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
-        r_h.font.name = 'Arial'
-        r_h.font.size = Pt(8.5)
-        r_h.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
+        section.different_first_page_header_footer = True
         
+        # En-tête des pages suivantes (Pages 2+) : phrase grise en haut à droite sans logo
+        header_p2 = section.header
+        p_h2 = header_p2.paragraphs[0] if header_p2.paragraphs else header_p2.add_paragraph()
+        p_h2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        r_h2 = p_h2.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
+        r_h2.font.name = 'Calibri'
+        r_h2.font.size = Pt(8.5)
+        r_h2.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
+        
+        # En-tête de la PREMIÈRE PAGE (Page 1 uniquement) : Tableau avec Logo 7 cm à gauche et Phrase + Date à droite
+        first_hdr = section.first_page_header
+        tbl_hdr = first_hdr.add_table(rows=1, cols=2, width=Inches(6.9))
+        tbl_hdr.alignment = WD_TABLE_ALIGNMENT.LEFT
+        
+        tblPr = tbl_hdr._tbl.tblPr
+        tblInd = OxmlElement('w:tblInd')
+        tblInd.set(qn('w:w'), '-115')
+        tblInd.set(qn('w:type'), 'dxa')
+        tblPr.append(tblInd)
+        
+        cell_l, cell_r = tbl_hdr.rows[0].cells
+        cell_l.width = Inches(4.4)
+        cell_r.width = Inches(2.5)
+        
+        set_cell_margins(cell_l, top=0, bottom=0, left=0, right=0)
+        set_cell_margins(cell_r, top=0, bottom=0, left=0, right=0)
+        
+        # Logo 7 cm en haut à gauche dans l'en-tête
+        p_l = cell_l.paragraphs[0]
+        p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p_l.paragraph_format.space_before = Pt(0)
+        p_l.paragraph_format.space_after = Pt(0)
+        p_l.paragraph_format.left_indent = Pt(0)
+        
+        if logo_bytes:
+            try:
+                p_l.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(7.0 / 2.54))
+            except Exception:
+                r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
+                r_fb.bold = True
+                r_fb.font.name = 'Calibri'
+                r_fb.font.size = Pt(14)
+                r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+        else:
+            r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
+            r_fb.bold = True
+            r_fb.font.name = 'Calibri'
+            r_fb.font.size = Pt(14)
+            r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+            
+        # Phrase en haut à droite + Date juste en dessous
+        p_r1 = cell_r.paragraphs[0]
+        p_r1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p_r1.paragraph_format.space_before = Pt(0)
+        p_r1.paragraph_format.space_after = Pt(4)
+        r_h1 = p_r1.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
+        r_h1.font.name = 'Calibri'
+        r_h1.font.size = Pt(8.5)
+        r_h1.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
+        
+        p_r2 = cell_r.add_paragraph()
+        p_r2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p_r2.paragraph_format.space_before = Pt(6)
+        p_r2.paragraph_format.space_after = Pt(0)
+        r_d = p_r2.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
+        r_d.bold = True
+        r_d.font.name = 'Calibri'
+        r_d.font.size = Pt(10)
+
     style = doc.styles['Normal']
     font = style.font
-    font.name = 'Arial'
+    font.name = 'Calibri'
     font.size = Pt(10)
     font.color.rgb = RGBColor(0x22, 0x22, 0x22)
-
-    # -------------------------------------------------------------------------
-    # HAUT DE PAGE 1 : LOGO EN GRAND À GAUCHE & DATE À DROITE
-    # -------------------------------------------------------------------------
-    table_top = doc.add_table(rows=1, cols=2)
-    table_top.alignment = WD_TABLE_ALIGNMENT.LEFT
-    table_top.autofit = False
-    
-    # Annulation du retrait interne automatique de Word pour coller au bord gauche
-    tblPr = table_top._tbl.tblPr
-    tblInd = OxmlElement('w:tblInd')
-    tblInd.set(qn('w:w'), '-115')  # Décalage négatif pour coller au bord
-    tblInd.set(qn('w:type'), 'dxa')
-    tblPr.append(tblInd)
-    
-    cell_logo, cell_date = table_top.rows[0].cells
-    cell_logo.width = Inches(4.5)
-    cell_date.width = Inches(2.5)
-    
-    set_cell_margins(cell_logo, top=0, bottom=0, left=0, right=0)
-    set_cell_margins(cell_date, top=0, bottom=0, left=0, right=0)
-    
-    # Logo aligné à gauche sans aucun retrait de paragraphe
-    p_logo = cell_logo.paragraphs[0]
-    p_logo.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p_logo.paragraph_format.space_before = Pt(0)
-    p_logo.paragraph_format.space_after = Pt(0)
-    p_logo.paragraph_format.left_indent = Pt(0)
-    
-    if logo_bytes:
-        try:
-            p_logo.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(4.71 / 2.54))
-        except Exception:
-            p_logo.add_run("VILLE DE CLAMART\nDirection DHSST").bold = True
-    else:
-        r_fallback = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
-        r_fallback.bold = True
-        r_fallback.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-
-    # 2. Date à droite
-    p_date = cell_date.paragraphs[0]
-    p_date.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r_hdr = p_date.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
-    r_hdr.bold = True
-    r_hdr.font.name = 'Arial'
-    r_hdr.font.size = Pt(10)
 
     # Titre Principal avec espace nettement plus aéré
     p_title = doc.add_paragraph()
@@ -409,7 +425,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     p_title.paragraph_format.space_after = Pt(25)
     r_title = p_title.add_run("RAPPORT DE VISITE D'HYGIÈNE ET DE SALUBRITÉ DE L'HABITAT")
     r_title.bold = True
-    r_title.font.name = 'Arial'
+    r_title.font.name = 'Calibri'
     r_title.font.size = Pt(13)
     r_title.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
 
@@ -612,7 +628,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     set_cell_border(cell_prop, left={'val': 'single', 'sz': '18', 'color': 'D97706'})
     
     p1 = cell_prop.paragraphs[0]
-    r1 = p1.add_run("Prescriptions à la charge du PROPRIÉTAIRE / BAILLEUR :\n")
+    r1 = p1.add_run("🔨 Prescriptions à la charge du PROPRIÉTAIRE / BAILLEUR :\n")
     r1.bold = True
     r1.underline = True
     r1.font.color.rgb = RGBColor(0x7C, 0x2D, 0x12)
@@ -625,7 +641,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     set_cell_border(cell_loc, left={'val': 'single', 'sz': '18', 'color': '0056B3'})
     
     p2 = cell_loc.paragraphs[0]
-    r2 = p2.add_run("Prescriptions à la charge du LOCATAIRE / OCCUPANT :\n")
+    r2 = p2.add_run("🧹 Prescriptions à la charge du LOCATAIRE / OCCUPANT :\n")
     r2.bold = True
     r2.underline = True
     r2.font.color.rgb = RGBColor(0x1E, 0x3A, 0x8A)
@@ -816,7 +832,7 @@ with tab2:
         
         col_agent1, col_agent2 = st.columns(2)
         with col_agent1:
-            chk_barry = st.checkbox("BARRY Mamadou (Technicien Hygiène & Sécurité)", value=True)
+            chk_barry = st.checkbox("BARRY Mamadou Technicien Hygiène et Sécurité (Habilité et assermenté par le préfet des Hauts-de-Seine)", value=True)
         with col_agent2:
             chk_manouvrier = st.checkbox("MANOUVRIER Perrine (Contrôleuse Hygiène)", value=False)
             
@@ -826,7 +842,7 @@ with tab2:
         
         agents_list = []
         if chk_barry:
-            agents_list.append("BARRY Mamadou (Technicien Hygiène et Sécurité)")
+            agents_list.append("BARRY Mamadou Technicien Hygiène et Sécurité (Habilité et assermenté par le préfet des Hauts-de-Seine)")
         if chk_manouvrier:
             agents_list.append("MANOUVRIER Perrine (Contrôleuse Hygiène Communale)")
         if loc_present_input and loc_present_input.strip():
@@ -835,7 +851,7 @@ with tab2:
         data['personnes_presentes'] = "\n".join(agents_list)
         st.caption("📌 **Liste enregistrée (saut de ligne à l'impression) :**\n" + "\n".join([f"• {p}" for p in agents_list]))
         
-        data['conditions_visite'] = st.selectbox("Conditions de visite", ["Normales", "Accès partiel", "Accès refusé", "Contestées", "S.O."])
+        data['conditions_visite'] = st.text_input("🌤️ Conditions de visite (champ libre ex: Météo, degrés °C...)", value=init_data.get('conditions_visite', "Temps sec, 15°C"), placeholder="Ex: Temps pluvieux, 12°C...")
 
     st.markdown("---")
     st.subheader("🚪 Configuration dynamique des pièces du logement")
@@ -852,7 +868,7 @@ with tab2:
         data['nb_chambres'] = st.number_input("Nombre de chambres à inspecter", min_value=0, max_value=10, value=max(0, safe_int(init_data.get('nb_chambres', nb_chambres_auto), nb_chambres_auto)))
         
     with col_p2:
-        extra_options_preset = ["Buanderie", "Cave", "Garage", "Cellier", "Dressing", "Balcon / Terrasse", "Combles", "Entrée / Couloir", "Débarras", "Mezzanine"]
+        extra_options_preset = ["Entrée", "Couloir", "Buanderie", "Cave", "Garage", "Cellier", "Dressing", "Balcon / Terrasse", "Combles", "Débarras", "Mezzanine"]
         data['extra_pieces_selected'] = st.multiselect(
             "➕ Ajouter des pièces annexes (sélection rapide) :",
             options=extra_options_preset,
