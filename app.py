@@ -360,7 +360,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         
         tblPr = tbl_hdr._tbl.tblPr
         tblInd = OxmlElement('w:tblInd')
-        tblInd.set(qn('w:w'), '-250')
+        tblInd.set(qn('w:w'), '-50')
         tblInd.set(qn('w:type'), 'dxa')
         tblPr.append(tblInd)
         
