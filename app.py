@@ -340,7 +340,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.bottom_margin = Inches(0.8)
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
-        section.header_distance = Inches(0.30)
+        section.header_distance = Inches(0.10)
         
         section.different_first_page_header_footer = True
         
@@ -404,7 +404,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         # Phrase en haut à droite
         p_r1 = cell_r.paragraphs[0]
         p_r1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_r1.paragraph_format.space_before = Pt(30)
+        p_r1.paragraph_format.space_before = Pt(44.4)
         p_r1.paragraph_format.space_after = Pt(4)
         p_r1.paragraph_format.right_indent = Inches(-0.20)
         
