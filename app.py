@@ -340,7 +340,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.bottom_margin = Inches(0.8)
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
-        section.header_distance = Inches(0.10)
+        section.header_distance = Inches(0.30)
         
         section.different_first_page_header_footer = True
         
@@ -349,7 +349,6 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         p_h2 = header_p2.paragraphs[0] if header_p2.paragraphs else header_p2.add_paragraph()
 
         p_h2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_h2.paragraph_format.space_before = Pt(14.4)
 
         r_h2 = p_h2.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
         r_h2.font.name = 'Calibri'
