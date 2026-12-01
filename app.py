@@ -341,6 +341,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
         section.header_distance = Inches(0.05)
+        p_l.paragraph_format.left_indent = Inches(-0.75)
         
         section.different_first_page_header_footer = True
         
