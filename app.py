@@ -340,14 +340,17 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.bottom_margin = Inches(0.8)
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
-        section.header_distance = Inches(0.30)
+        section.header_distance = Inches(0.10)
         
         section.different_first_page_header_footer = True
         
         # En-tête des pages suivantes (Pages 2+) : phrase grise en haut à droite sans logo
-        header_p2 = section.header
+       header_p2 = section.header
         p_h2 = header_p2.paragraphs[0] if header_p2.paragraphs else header_p2.add_paragraph()
+
         p_h2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p_h2.paragraph_format.space_before = Pt(14.4)
+
         r_h2 = p_h2.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
         r_h2.font.name = 'Calibri'
         r_h2.font.size = Pt(8.5)
@@ -402,7 +405,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         # Phrase en haut à droite
         p_r1 = cell_r.paragraphs[0]
         p_r1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_r1.paragraph_format.space_before = Pt(0)
+        p_r1.paragraph_format.space_before = Pt(14.4)
         p_r1.paragraph_format.space_after = Pt(4)
         p_r1.paragraph_format.right_indent = Inches(-0.20)
         
