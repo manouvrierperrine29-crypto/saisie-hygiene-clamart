@@ -379,7 +379,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         
         if logo_bytes:
             try:
-                p_l.add_run().add_picture(io.BytesIO(logo_bytes), height=Inches(5.0 / 1.81))
+                p_l.add_run().add_picture(io.BytesIO(logo_bytes), height=Cm(5.0))
             except Exception:
                 r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
                 r_fb.bold = True
