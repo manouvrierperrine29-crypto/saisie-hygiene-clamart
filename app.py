@@ -1176,3 +1176,4 @@ with tab6:
 st.markdown("---")
 st.caption("Ville de Clamart — Direction Hygiène, Sécurité et Santé au Travail | Application officielle développée pour les inspecteurs de l&rsquo;habitat.")
 
+
