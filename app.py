@@ -379,70 +379,25 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         p_l.paragraph_format.line_spacing = 1
 
         if logo_bytes:
-            try:
-                run_logo = p_l.add_run()
-                picture = run_logo.add_picture(
-                    io.BytesIO(logo_bytes),
-                    height=Cm(5.0)
-                )
+    try:
+        p_l.add_run().add_picture(
+            io.BytesIO(logo_bytes),
+            height=Cm(5.0)
+        )
 
-                # Transformer l'image intégrée en image flottante
-                inline = picture._inline
-                anchor = OxmlElement('wp:anchor')
+    except Exception:
+        r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
+        r_fb.bold = True
+        r_fb.font.name = 'Calibri'
+        r_fb.font.size = Pt(14)
+        r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
 
-                anchor.set('distT', '0')
-                anchor.set('distB', '0')
-                anchor.set('distL', '0')
-                anchor.set('distR', '0')
-                anchor.set('simplePos', '0')
-                anchor.set('relativeHeight', '251658240')
-                anchor.set('behindDoc', '0')
-                anchor.set('locked', '0')
-                anchor.set('layoutInCell', '1')
-                anchor.set('allowOverlap', '1')
-
-                simple_pos = OxmlElement('wp:simplePos')
-                simple_pos.set('x', '0')
-                simple_pos.set('y', '0')
-                anchor.append(simple_pos)
-
-                position_h = OxmlElement('wp:positionH')
-                position_h.set('relativeFrom', 'page')
-                pos_offset_h = OxmlElement('wp:posOffset')
-                pos_offset_h.text = '-870'
-                position_h.append(pos_offset_h)
-                anchor.append(position_h)
-
-                position_v = OxmlElement('wp:positionV')
-                position_v.set('relativeFrom', 'page')
-                pos_offset_v = OxmlElement('wp:posOffset')
-                pos_offset_v.text = '0'
-                position_v.append(pos_offset_v)
-                anchor.append(position_v)
-
-                for tag in ('wp:extent', 'wp:effectExtent',
-                            'wp:wrapNone', 'wp:docPr', 'wp:cNvGraphicFramePr',
-                            'a:graphic'):
-                    element = inline.find(qn(tag))
-                    if element is not None:
-                        anchor.append(element)
-
-                picture._inline.getparent().replace(picture._inline, anchor)
-
-            except Exception as e:
-                print("Erreur insertion logo :", e)
-                r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
-                r_fb.bold = True
-                r_fb.font.name = 'Calibri'
-                r_fb.font.size = Pt(14)
-                r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
-
-        else:
-            r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
-            r_fb.bold = True
-            r_fb.font.name = 'Calibri'
-            r_fb.font.size = Pt(14)
-            r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+else:
+    r_fb = p_l.add_run("VILLE DE CLAMART\nDirection DHSST")
+    r_fb.bold = True
+    r_fb.font.name = 'Calibri'
+    r_fb.font.size = Pt(14)
+    r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
             
         # Phrase en haut à droite
         p_r1 = cell_r.paragraphs[0]
