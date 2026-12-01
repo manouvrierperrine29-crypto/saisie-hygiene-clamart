@@ -376,7 +376,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p_l.paragraph_format.space_before = Pt(0)
         p_l.paragraph_format.space_after = Pt(0)
-        p_l.paragraph_format.left_indent = Inches(-0.75)
+        p_l.paragraph_format.left_indent = Inches(0)
         
         if logo_bytes:
             try:
