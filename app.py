@@ -385,45 +385,68 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         
         section.different_first_page_header_footer = True
         
-        # En-tête des pages suivantes (Pages 2+) : phrase grise en haut à droite sans logo
-        header_p2 = section.header
-        p_h2 = header_p2.paragraphs[0] if header_p2.paragraphs else header_p2.add_paragraph()
-        p_h2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        r_h2 = p_h2.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
-        r_h2.font.name = 'Calibri'
-        r_h2.font.size = Pt(8.5)
-        r_h2.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
+        # En-tête discret présent en haut à droite sur toutes les pages (Pages 1+)
+        for hdr in [section.header, section.first_page_header]:
+            p_hdr = hdr.paragraphs[0] if hdr.paragraphs else hdr.add_paragraph()
+            p_hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            p_hdr.paragraph_format.space_before = Pt(0)
+            p_hdr.paragraph_format.space_after = Pt(0)
+            r_h = p_hdr.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité")
+            r_h.font.name = 'Calibri'
+            r_h.font.size = Pt(8.5)
+            r_h.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
         
-        # En-tête de la PREMIÈRE PAGE (Page 1 uniquement) : Logo 5 cm ancré au coin supérieur gauche de la page
-        first_hdr = section.first_page_header
-        p_hdr1 = first_hdr.paragraphs[0] if first_hdr.paragraphs else first_hdr.add_paragraph()
-        p_hdr1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_hdr1.paragraph_format.space_before = Pt(0)
-        p_hdr1.paragraph_format.space_after = Pt(0)
-
-        if logo_bytes:
-            try:
-                r_pic = p_hdr1.add_run()
-                pic = r_pic.add_picture(io.BytesIO(logo_bytes), height=Cm(5.0))
-                make_picture_float_top_left(pic, height_cm=5.0, pos_x_cm=0.0, pos_y_cm=0.0)
-            except Exception:
-                pass
-        
-        r_h1 = p_hdr1.add_run("Ville de Clamart — DHSST | Rapport d'inspection salubrité\n")
-        r_h1.font.name = 'Calibri'
-        r_h1.font.size = Pt(8.5)
-        r_h1.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
-
-        r_d = p_hdr1.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
-        r_d.bold = True
-        r_d.font.name = 'Calibri'
-        r_d.font.size = Pt(10)
-
     style = doc.styles['Normal']
     font = style.font
     font.name = 'Calibri'
     font.size = Pt(10)
     font.color.rgb = RGBColor(0x22, 0x22, 0x22)
+
+    # -------------------------------------------------------------------------
+    # HAUT DE PAGE 1 (Dans le corps du document) : LOGO 5 CM À GAUCHE & DATE À DROITE
+    # -------------------------------------------------------------------------
+    table_top = doc.add_table(rows=1, cols=2)
+    table_top.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table_top.autofit = False
+    
+    cell_logo, cell_date = table_top.rows[0].cells
+    cell_logo.width = Inches(4.4)
+    cell_date.width = Inches(2.5)
+    
+    set_cell_margins(cell_logo, top=0, bottom=0, left=0, right=0)
+    set_cell_margins(cell_date, top=0, bottom=0, left=0, right=0)
+    
+    # 1. Logo 5 cm de hauteur en haut à gauche (uniquement sur la première page)
+    p_logo = cell_logo.paragraphs[0]
+    p_logo.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_logo.paragraph_format.space_before = Pt(0)
+    p_logo.paragraph_format.space_after = Pt(0)
+    
+    if logo_bytes:
+        try:
+            p_logo.add_run().add_picture(io.BytesIO(logo_bytes), height=Cm(5.0))
+        except Exception:
+            r_fb = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
+            r_fb.bold = True
+            r_fb.font.name = 'Calibri'
+            r_fb.font.size = Pt(14)
+            r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+    else:
+        r_fb = p_logo.add_run("VILLE DE CLAMART\nDirection DHSST")
+        r_fb.bold = True
+        r_fb.font.name = 'Calibri'
+        r_fb.font.size = Pt(14)
+        r_fb.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+
+    # 2. Date à droite (dans le corps de la page 1, pas dans l'en-tête)
+    p_date = cell_date.paragraphs[0]
+    p_date.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_date.paragraph_format.space_before = Pt(0)
+    p_date.paragraph_format.space_after = Pt(0)
+    r_hdr = p_date.add_run(f"Clamart, le {data.get('date_visite_str', date.today().strftime('%d/%m/%Y'))}")
+    r_hdr.bold = True
+    r_hdr.font.name = 'Calibri'
+    r_hdr.font.size = Pt(10)
 
     # Titre Principal avec espace nettement plus aéré
     p_title = doc.add_paragraph()
