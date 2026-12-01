@@ -356,6 +356,11 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
        # En-tête de la PREMIÈRE PAGE (Page 1 uniquement) : Tableau avec Logo 7 cm à gauche et Phrase + Date à droite
         first_hdr = section.first_page_header
         tbl_hdr = first_hdr.add_table(rows=1, cols=2, width=Inches(6.9))
+
+        # Hauteur minimale de la ligne du tableau
+        tbl_hdr.rows[0].height = Cm(5.0)
+        tbl_hdr.rows[0].height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+
         tbl_hdr.alignment = WD_TABLE_ALIGNMENT.LEFT
 
         tblPr = tbl_hdr._tbl.tblPr
@@ -376,7 +381,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p_l.paragraph_format.space_before = Pt(0)
         p_l.paragraph_format.space_after = Pt(0)
-        p_l.paragraph_format.left_indent = Inches(0)
+        p_l.paragraph_format.line_spacing = 1
         
         if logo_bytes:
             try:
