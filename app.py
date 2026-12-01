@@ -378,14 +378,33 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     def format_cell_with_bold_label(cell, label, val):
         cell.text = ""
         p = cell.paragraphs[0]
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        
         r_lbl = p.add_run(f"{label} : ")
         r_lbl.bold = True
+        r_lbl.font.name = 'Calibri'
+        r_lbl.font.size = Pt(11)
         r_lbl.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+        
         val_str = str(val) if val is not None else ""
-        if val_str.startswith("\n"):
-            p.add_run(val_str)
+        if "Coord. :" in val_str:
+            parts = val_str.split("Coord. :")
+            p.add_run(parts[0])
+            r_c = p.add_run("Coord. :")
+            r_c.bold = True
+            r_c.font.name = 'Calibri'
+            r_c.font.size = Pt(11)
+            r_c.font.color.rgb = RGBColor(0x00, 0x33, 0x66)
+            p.add_run(parts[1])
         else:
             p.add_run(val_str)
+            
+        for run in p.runs:
+            if not run.font.name:
+                run.font.name = 'Calibri'
+            if not run.font.size:
+                run.font.size = Pt(11)
     
     # Marges standardisées 2 cm partout
     for section in doc.sections:
@@ -421,9 +440,13 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         
         tblPr = tbl_hdr._tbl.tblPr
         tblInd = OxmlElement('w:tblInd')
-        tblInd.set(qn('w:w'), '-200')
+        tblInd.set(qn('w:w'), '-180')
         tblInd.set(qn('w:type'), 'dxa')
-        tblPr.append(tblInd)
+        tbl_look = tblPr.find(qn('w:tblLook'))
+        if tbl_look is not None:
+            tbl_look.addprevious(tblInd)
+        else:
+            tblPr.append(tblInd)
         
         cell_l, cell_r = tbl_hdr.rows[0].cells
         cell_l.width = Inches(4.4)
@@ -476,7 +499,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
     style = doc.styles['Normal']
     font = style.font
     font.name = 'Calibri'
-    font.size = Pt(10)
+    font.size = Pt(11)
     font.color.rgb = RGBColor(0x22, 0x22, 0x22)
 
     # Titre Principal avec espace nettement plus aéré
