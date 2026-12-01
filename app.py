@@ -341,7 +341,6 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         section.left_margin = Inches(0.8)
         section.right_margin = Inches(0.8)
         section.header_distance = Inches(0.05)
-        p_l.paragraph_format.left_indent = Inches(-0.75)
         
         section.different_first_page_header_footer = True
         
@@ -361,7 +360,7 @@ def create_docx_report(data, photos_list, pieces_dict, logo_bytes=None):
         
         tblPr = tbl_hdr._tbl.tblPr
         tblInd = OxmlElement('w:tblInd')
-        tblInd.set(qn('w:w'), '-115')
+        tblInd.set(qn('w:w'), '-250')
         tblInd.set(qn('w:type'), 'dxa')
         tblPr.append(tblInd)
         
